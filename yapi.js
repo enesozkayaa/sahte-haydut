@@ -10,7 +10,7 @@ const Yapilar = (() => {
   const K = Kasaba, KY = K.KAT_Y;
 
   // ================= Malzemeler =================
-  const BOYA_KODU = 'diffuseColor.rgb = mix( mix( zRenkT.rgb, diffuseColor.rgb, 0.35 ), mix( vec3( dot( diffuseColor.rgb, vec3( 0.34, 0.56, 0.10 ) ) ), diffuseColor.rgb, 0.80 ), smoothstep( 0.25, 0.75, zEk ) );';
+  const BOYA_KODU = 'diffuseColor.rgb = mix( mix( zRenkT.rgb, diffuseColor.rgb, 0.35 ), mix( vec3( dot( diffuseColor.rgb, vec3( 0.34, 0.56, 0.10 ) ) ), diffuseColor.rgb, 0.60 ), smoothstep( 0.25, 0.75, zEk ) );';
   const GRI_TAHTA = 'diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.34, 0.56, 0.10 ) ) ) * vec3( 1.10, 1.0, 0.88 ), diffuseColor.rgb, 0.42 ) * 1.35;';   // güneşte bozarmış tahta
   const ACIK_TAS = 'diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.34, 0.56, 0.10 ) ) ) * vec3( 1.06, 1.0, 0.90 ), diffuseColor.rgb, 0.55 ) * 1.40;';
   let M = null;

@@ -57,6 +57,7 @@ const Motor = (() => {
       oldurGerek: [0, 3, 5, 10].includes(+ayar.oldur) ? +ayar.oldur : 0, oldurulen: 0, hedefBotlar: new Set(),   // haydutların bıçaklaması gereken kasabalılar
       ek: { ...(ayar.ek || {}) }, ed: edOku(ayar.ed),   // açılışta seçilen şerif yardımcıları: kan, ceset, toz, arama, durbun, kopek, tanik, posta
     };
+    const SAATLER = ['sabah', 'ogle', 'ikindi', 'aksam']; o.saat = [...SAATLER, 'gece'].includes(ayar.saat) ? ayar.saat : SAATLER[Math.floor(Math.random() * SAATLER.length)];   // sadece görünüş: herkeste aynı gökyüzü
     Kasaba.odaKapisi(true);
     oyuncular.forEach((p, i) => {
       const no = nolar[i];
@@ -76,7 +77,7 @@ const Motor = (() => {
     o.oyuncular.forEach(p => {
       const v = o.varliklar.get(p.no);
       cb.kisiye(p.id, {
-        tip: 'basla', benimNo: p.no, rol: p.rol, x: v.x, z: v.z, tipNo: v.tip,
+        tip: 'basla', saat: o.saat, benimNo: p.no, rol: p.rol, x: v.x, z: v.z, tipNo: v.tip,
         takim: p.rol === 'haydut' ? haydutNolar : serifNolar, serifler: serifNolar,
         takimAdlar: adlar(p.rol), serifAdlar: adlar('serif'),
         ayar: o.ayar, haydutSayisi: hayN, serifSayisi: n - hayN, sure: ayar.sure * 60, bekleme: BEKLEME, gorevler: [...o.aktif], kiliklar: p.rol === 'haydut' ? [...o.kilikYerleri] : [],

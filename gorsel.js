@@ -32,6 +32,7 @@ const Gorsel = (() => {
     zGurultu: { value: null },                                    // büyük lekeler için gürültü dokusu
     zToz: { value: new T.Color(0.42, 0.31, 0.19) },
     zIsikH: { value: (() => { const t = new T.DataTexture(new Uint8Array([255, 255, 0, 0]), 1, 1); t.needsUpdate = true; return t; })() },   // kasabanın ışık haritası (ic.js pişirir)
+    zLambaDis: { value: 0 },                                       // sokak fenerleri: gündüz 0, gece 1
     zLamba: { value: new T.Color(0, 0, 0) },                      // lamba ışığının rengi ve gücü
   };
 
@@ -103,6 +104,7 @@ uniform vec3 zFarRenk;
 uniform float zZaman;
 uniform sampler2D zIsikH;
 uniform vec3 zLamba;
+uniform float zLambaDis;
 ` + C.lights_pars_begin;
     // İç mekânlar loş, kapı ve pencere yanı aydınlık; lambaların çevresi sıcak. ZACIK: açık hava yüzeyi (çatı katı üstü hep açık)
     C.lights_fragment_end = `
@@ -116,6 +118,7 @@ uniform vec3 zLamba;
 	#else
 		float ziG = mix( ziT.r, ziT.g, ziU ), ziL = mix( ziT.b, ziT.a, ziU );
 	#endif
+	ziL *= mix( 1.0, zLambaDis, smoothstep( 0.30, 0.80, ziT.r ) * ( 1.0 - ziU ) );
 	irradiance = irradiance * ziG + zLamba * ziL;
 	#if defined( RE_IndirectSpecular )
 		iblIrradiance *= ziG; radiance = radiance * ziG + zLamba * ziL * 0.10;
@@ -195,7 +198,7 @@ float zPuruz = 1.0, zOyuk = 1.0, zEk = 0.0;
     kanvas = k;
     dokun = matchMedia('(pointer: coarse)').matches;
     let kayit = 'oto';
-    try { kayit = localStorage.getItem('or.grafik') || 'oto'; } catch (e) { }
+    try { kayit = localStorage.getItem('sh.grafik') || 'oto'; } catch (e) { }
     const url = new URLSearchParams(location.search).get('grafik'); if (url && (url === 'oto' || SEVIYE[url])) kayit = url;
     const duz = kayit === 'dusuk';
     ren = new T.WebGLRenderer({ canvas: k, antialias: duz || dokun, powerPreference: 'high-performance', stencil: false });
@@ -224,7 +227,7 @@ float zPuruz = 1.0, zOyuk = 1.0, zEk = 0.0;
   const dinleyen = [];
   function kaliteAyarla(ad) {
     otomatik = ad === 'oto';
-    try { localStorage.setItem('or.grafik', ad); } catch (e) { }
+    try { localStorage.setItem('sh.grafik', ad); } catch (e) { }
     uygula(otomatik ? tahminiKalite() : ad);
   }
   function uygula(ad) {

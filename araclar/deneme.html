@@ -19,6 +19,12 @@ const dosya = ['gorsel.js', 'doku.js', 'gok.js', 'sekil.js', 'kasaba.js', ...(Q.
   for (const d of dosya) await new Promise((r, h) => { const s = document.createElement('script'); s.src = '../' + d + '?v=' + Date.now(); s.onload = r; s.onerror = () => { document.title = 'HATA ' + d; h(d); }; document.body.append(s); });
   const s = document.createElement('script'); s.src = (Q.get('d') || 'deneme-genel') + '.js?v=' + Date.now(); document.body.append(s);
 })();
+// Resmi dosyaya yaz (ekran bölmesi kapalıyken de çalışır): await kaydet('ad') → scratchpad/ekran/ad.jpg. Önce pano(...) ya da don(1) çağır.
+async function kaydet(ad, el, w = 1500) {
+  const k = el || document.getElementById('pano') || document.getElementById('sahne'); if (k.id === 'sahne' && typeof don === 'function') don(1);
+  const o = Math.min(1, w / k.width), c = document.createElement('canvas'); c.width = Math.round(k.width * o); c.height = Math.round(k.height * o); c.getContext('2d').drawImage(k, 0, 0, c.width, c.height);
+  const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9)); const y = await fetch('http://127.0.0.1:8872/' + ad + '.jpg', { method: 'POST', body: b }); return (await y.text()) + ' ' + c.width + 'x' + c.height + ' ' + Math.round(b.size / 1024) + ' KB';
+}
 // yardımcı: fareyle dönen kamera (yaw, pitch, uz: uzaklık, x y z: bakılan nokta)
 function yorungeKamera(cam, el, o = {}) {
   const k = { yaw: 0.6, pitch: 0.25, uz: 4, x: 0, y: 1, z: 0, ...o };

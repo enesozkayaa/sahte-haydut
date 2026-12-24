@@ -8,4 +8,12 @@ const bak = o => Object.assign(k, o), heKare = [];      // heKare: her karede ç
 function kareCiz(dt) { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); k.uygula(); heKare.forEach(f => f(dt)); Gorsel.ciz(scene, cam, dt); }
 function don(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) kareCiz(dt); return Gorsel.olcum; }
 let sonK = performance.now(); (function dongu(t) { requestAnimationFrame(dongu); const s = performance.now(), dt = Math.min(0.05, (s - sonK) / 1000); sonK = s; if (!window.elle) kareCiz(dt); })();
+// birden çok bakış tek resimde: pano([{yaw,pitch,uz,x,y,z, once(){…}}, …], sütun) — once: o kareden önce yapılacak iş; ardından await kaydet('ad')
+function pano(L, sut = 2, kare = 2, W = 1500, H = 1000) {
+  window.elle = true; let c = document.getElementById('pano'); if (!c) { c = document.createElement('canvas'); c.id = 'pano'; c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:5'; document.body.append(c); }
+  const S = document.getElementById('sahne'), sat = Math.ceil(L.length / sut); c.width = W; c.height = H; const x = c.getContext('2d'), w = W / sut, h = H / sat, oran = w / h; let r;
+  L.forEach((b, i) => { b.once?.(); Object.assign(k, b); r = don(kare); const kw = Math.min(S.width, S.height * oran), kh = kw / oran; x.drawImage(S, (S.width - kw) / 2, (S.height - kh) / 2, kw, kh, (i % sut) * w, Math.floor(i / sut) * h, w - 2, h - 2); });
+  return JSON.stringify(r);
+}
+const panoKapat = () => document.getElementById('pano')?.remove();
 document.title = 'hazir';

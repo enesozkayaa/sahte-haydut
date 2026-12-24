@@ -1,12 +1,14 @@
 // Kasaba denemesi: deneme.html?js=yapi.js&d=deneme-kasaba&saat=ikindi
+window.Ic = typeof Ic === 'undefined' ? null : Ic;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(+(Q.get('fov') || 60), 1, 0.05, 2000);
 Gorsel.kur(document.getElementById('sahne')); Doku.gurultuKur(); Gorsel.gunesKur(scene); Gok.kur(scene);
 scene.environment = Gok.ayarla(Q.get('saat') || 'ikindi', [0.30, 0.22, 0.14]);
 { const yer = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), Doku.mat('kum', {})); const u = yer.geometry.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getX(i) * 400, u.getY(i) * 400); yer.rotation.x = -Math.PI / 2; yer.receiveShadow = true; scene.add(yer); }
-const t0 = performance.now(); Yapilar.kur(scene); window.kurMs = performance.now() - t0; Yapilar.gece(Q.get('saat') === 'gece' ? 1 : 0);
+const t0 = performance.now(); Yapilar.kur(scene, typeof Cami === 'undefined' ? {} : { cami: Cami.dis }); window.kurMs = performance.now() - t0; const gece = Q.get('saat') === 'gece' ? 1 : 0; Yapilar.gece(gece);
+if (window.Ic) { Ic.kur(scene, typeof Cami === 'undefined' ? {} : { cami: Cami.ic }); const t1 = performance.now(); Gorsel.ORTAK.zIsikH.value = Ic.isikHaritasi(); window.isikMs = performance.now() - t1; Gorsel.ORTAK.zLamba.value.setRGB(1.0, 0.56, 0.24).multiplyScalar(gece ? 11 : 9); }
 const goz = { x: 0, y: 1.7, z: 0, yaw: 0, pitch: 0 };
 const bak = (x, y, z, yaw, pitch = 0) => Object.assign(goz, { x, y, z, yaw, pitch });
-function kareCiz(dt = 1 / 60) { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); cam.position.set(goz.x, goz.y, goz.z); cam.rotation.set(goz.pitch, goz.yaw + Math.PI, 0, 'YXZ'); cam.updateMatrixWorld(); Gorsel.ciz(scene, cam, dt); }
+function kareCiz(dt = 1 / 60) { cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); cam.position.set(goz.x, goz.y, goz.z); cam.rotation.set(goz.pitch, goz.yaw + Math.PI, 0, 'YXZ'); cam.updateMatrixWorld(); window.Ic?.guncelle(cam); Gorsel.ciz(scene, cam, dt); }
 function don(n = 1) { for (let i = 0; i < n; i++) kareCiz(); return Gorsel.olcum; }
 (function dongu() { requestAnimationFrame(dongu); if (!window.elle) kareCiz(); })();
 document.title = 'hazir';

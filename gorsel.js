@@ -31,6 +31,8 @@ const Gorsel = (() => {
     zYagmur: { value: 0 },
     zGurultu: { value: null },                                    // büyük lekeler için gürültü dokusu
     zToz: { value: new T.Color(0.42, 0.31, 0.19) },
+    zIsikH: { value: (() => { const t = new T.DataTexture(new Uint8Array([255, 255, 0, 0]), 1, 1); t.needsUpdate = true; return t; })() },   // kasabanın ışık haritası (ic.js pişirir)
+    zLamba: { value: new T.Color(0, 0, 0) },                      // lamba ışığının rengi ve gücü
   };
 
   // ================= Three.js gölgelendirici yamaları =================
@@ -99,7 +101,28 @@ uniform vec4 zFarP[ 6 ];
 uniform vec3 zFarD[ 6 ];
 uniform vec3 zFarRenk;
 uniform float zZaman;
+uniform sampler2D zIsikH;
+uniform vec3 zLamba;
 ` + C.lights_pars_begin;
+    // İç mekânlar loş, kapı ve pencere yanı aydınlık; lambaların çevresi sıcak. ZACIK: açık hava yüzeyi (çatı katı üstü hep açık)
+    C.lights_fragment_end = `
+#if defined( RE_IndirectDiffuse )
+{
+	vec3 ziP = cameraPosition + ( vec4( - vViewPosition, 0.0 ) * viewMatrix ).xyz;
+	vec4 ziT = texture2D( zIsikH, ziP.xz / 192.0 + 0.5 ); ziT *= ziT;
+	float ziU = smoothstep( 3.06, 3.16, ziP.y );
+	#ifdef ZACIK
+		float ziG = mix( ziT.r, 1.0, ziU ), ziL = ziT.b * exp( - max( 0.0, ziP.y - 2.6 ) * 0.75 );
+	#else
+		float ziG = mix( ziT.r, ziT.g, ziU ), ziL = mix( ziT.b, ziT.a, ziU );
+	#endif
+	irradiance = irradiance * ziG + zLamba * ziL;
+	#if defined( RE_IndirectSpecular )
+		iblIrradiance *= ziG; radiance = radiance * ziG + zLamba * ziL * 0.10;
+	#endif
+}
+#endif
+` + C.lights_fragment_end;
 
     // 2) Paketli dokular: map = renk + pürüz (alfa), normalMap = normal xy + oyuk (b) + metal/pas (a)
     C.map_fragment = `

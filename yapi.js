@@ -12,6 +12,7 @@ const Yapilar = (() => {
   // ================= Malzemeler =================
   const BOYA_KODU = 'diffuseColor.rgb = mix( mix( zRenkT.rgb, diffuseColor.rgb, 0.35 ), mix( vec3( dot( diffuseColor.rgb, vec3( 0.34, 0.56, 0.10 ) ) ), diffuseColor.rgb, 0.80 ), smoothstep( 0.25, 0.75, zEk ) );';
   const GRI_TAHTA = 'diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.34, 0.56, 0.10 ) ) ) * vec3( 1.10, 1.0, 0.88 ), diffuseColor.rgb, 0.42 ) * 1.35;';   // güneşte bozarmış tahta
+  const ACIK_TAS = 'diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.34, 0.56, 0.10 ) ) ) * vec3( 1.06, 1.0, 0.90 ), diffuseColor.rgb, 0.55 ) * 1.40;';
   let M = null;
   const disi = m => { m.defines.ZACIK = 1; return m; };      // açık hava yüzeyi: çatı katı üstünde iç mekân karartması uygulanmaz
   function malzemeler() {
@@ -22,7 +23,8 @@ const Yapilar = (() => {
       padavra: disi(Doku.mat('padavra', { kose: true, kir: 0.8, toz: 0.3 })),
       saccati: disi(Doku.mat('sac_cati', { kose: true, maske: 1, metal: 0.75, kir: 0.6, toz: 0.3 })),
       tugla: disi(Doku.mat('tugla', { kose: true, kir: 0.9, toz: 0.35 })),
-      tas: disi(Doku.mat('blok', { kose: true, kir: 0.9, toz: 0.3 })),
+      tas: disi(Doku.mat('blok', { kose: true, kir: 0.8, toz: 0.25, boya: ACIK_TAS })),
+      camKapi: new T.MeshStandardMaterial({ color: 0x20262a, roughness: 0.22, metalness: 0, envMapIntensity: 0.4 }),
       kerpic: disi(Doku.mat('kerpic', { kose: true, kir: 0.7, toz: 0.25 })),
       siva: disi(Doku.mat('beton', { kose: true, kir: 0.6, toz: 0.2 })),
       demir: disi(Doku.mat('dovme', { kose: true, metal: 0.8, pas: 0.35, toz: 0.35 })),
@@ -76,7 +78,7 @@ const Yapilar = (() => {
     al(ad) { let y = this.m.get(ad); if (!y) { y = new Yapi(); this.m.set(ad, y); } return y; }
     // torbadaki her malzeme tek ağ olur
     bitir(grup, mat, o = {}) {
-      for (const [ad, y] of this.m) { if (y.bos) continue; const m = y.mesh(mat[ad] || M[ad], { golge: o.golge ?? !/^(cam|camIsikli|isik)/.test(ad), al: true }); m.name = ad; m.matrixAutoUpdate = false; grup.add(m); }
+      for (const [ad, y] of this.m) { if (y.bos) continue; const m = y.mesh(mat[ad] || M[ad], { golge: o.golge ?? !/^(cam|isik)/.test(ad), al: true }); m.name = ad; m.matrixAutoUpdate = false; grup.add(m); }
       this.m.clear(); return grup;
     }
   }
@@ -206,7 +208,7 @@ const Yapilar = (() => {
     const w0 = s * (b.d / 2 - 1.15), G = k.ic(1.155, 0.03, w0, PI / 2), KW = 2.06, KH = 2.5;
     G.k(m, 0, 0, 0, KW, KH, 0.045, kr, 0.006, { oyna: 0.03 });
     [-1, 1].forEach(q => { [-KW / 2 + 0.08, 0, KW / 2 - 0.08].forEach(x => G.k(m, x, 0, q * 0.03, 0.14, KH, 0.03, kr, 0.006)); [[0, 0.24], [1.0, 0.16], [KH - 0.16, 0.16]].forEach(([y, h]) => G.k(m, 0, y, q * 0.03, KW, h, 0.028, kr, 0.006));
-      if (o.camli !== false) [-1, 1].forEach(x => G.q('cam', [x * KW / 4 - (q > 0 ? 0.42 : -0.42), 1.18, q * 0.026], [q > 0 ? 0.84 : -0.84, 0, 0], [0, 1.14, 0], [1, 1, 1])); });
+      if (o.camli !== false) [-1, 1].forEach(x => G.q('camKapi', [x * KW / 4 - (q > 0 ? 0.42 : -0.42), 1.18, q * 0.026], [q > 0 ? 0.84 : -0.84, 0, 0], [0, 1.14, 0], [1, 1, 1])); });
     const tk = (s > 0 ? 1 : -1) * -(KW / 2 - 0.1); G.g('demir', kure(0.034, 10, 8), yer(tk, 1.08, 0.075), '#c79a4a').g('demir', kure(0.034, 10, 8), yer(tk, 1.08, -0.075), '#c79a4a');
   }
 

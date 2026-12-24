@@ -17,7 +17,7 @@ const Ic = (() => {
     const solgun = (d, k) => `diffuseColor.rgb = mix( vec3( dot( diffuseColor.rgb, vec3( 0.34, 0.56, 0.10 ) ) ) * vec3( 1.08, 1.0, 0.90 ), diffuseColor.rgb, ${d.toFixed(2)} ) * ${k.toFixed(2)};`;
     M = {
       iboyali: Doku.mat('boyali', { kose: true, puruz: 0.85, normal: 0.6, boya: boyaKodu }), itahta: Doku.mat('ahsap', { kose: true, puruz: 0.9, boya: solgun( 0.55, 1.9 ) }), icila: Doku.mat('ahsap', { kose: true, puruz: 0.42, normal: 0.45, boya: solgun( 0.72, 1.9 ) }),
-      ikagit: Doku.mat('kagit', { kose: true, boya: solgun( 0.62, 1.55 ) }), isiva: Doku.mat('beton', { kose: true, normal: 0.5 }), itugla: Doku.mat('tugla', { kose: true }), itas: Doku.mat('blok', { kose: true }),
+      ikagit: Doku.mat('kagit', { kose: true, boya: solgun( 0.62, 1.55 ) }), isiva: Doku.mat('boya', { kose: true, olcek: 2.2 }), itugla: Doku.mat('tugla', { kose: true, boya: solgun( 0.68, 1.45 ) }), camKapi: new T.MeshStandardMaterial({ color: 0x20262a, roughness: 0.22, metalness: 0, envMapIntensity: 0.4 }), itas: Doku.mat('blok', { kose: true }),
       idemir: Doku.mat('dovme', { kose: true, metal: 0.85 }), ipirinc: Doku.mat('metal', { kose: true, metal: 1, puruz: 0.55 }), ikumas: Doku.mat('kumas', { kose: true, cift: true, gecir: 0.45, olcek: 1.6 }), ideri: Doku.mat('deri', { kose: true, puruz: 0.7 }),
       icam: new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.06, metalness: 0, envMapIntensity: 1.6 }), iayna: new T.MeshStandardMaterial({ color: 0xaeb8ba, roughness: 0.09, metalness: 1, envMapIntensity: 1.1 }),
       iresim: new T.MeshStandardMaterial({ map: resimDoku(), roughness: 0.75, vertexColors: true }), saman: Doku.mat('kumas', { kose: true, olcek: 3, normal: 1.6 }),

@@ -3,7 +3,7 @@
 // Oyunu güncelleyip yüklerken ONBELLEK numarasını 1 artır.
 // =============================================================
 
-const ONBELLEK = 'sahte-haydut-v45';
+const ONBELLEK = 'sahte-haydut-v46';
 const DOSYALAR = [
   './', 'index.html', 'style.css', 'gorsel.js', 'doku.js', 'gok.js', 'sekil.js', 'kasaba.js', 'akis.js',
   'insan-veri.js', 'model.js', 'hareket.js', 'karakter.js', 'yapi.js', 'ic.js', 'cami.js', 'sokak.js', 'doga.js', 'hayvan-veri.js', 'hayvan.js', 'tren.js',

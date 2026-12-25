@@ -258,8 +258,7 @@ float zPuruz = 1.0, zOyuk = 1.0, zEk = 0.0;
     if (zorla || sonW !== genis * pr || sonH !== yuksek * pr) { ren.setPixelRatio(pr); ren.setSize(genis, yuksek, false); sonW = genis * pr; sonH = yuksek * pr; zorla = true; }
     if (!A.post) { hedefleriSil(); return; }
     if (!zorla && sonD === dinamik && sonK === kalite) return;
-    sonD = dinamik; sonK = kalite;
-    hedefleriSil();
+    hedefleriSil(); sonD = dinamik; sonK = kalite;      // önce sil, sonra yaz: silme sonK'yi boşaltır (ters sırada hedefler her karede yeniden kuruluyordu)
     const w = Math.max(2, Math.round(sonW * dinamik)), h = Math.max(2, Math.round(sonH * dinamik));
     const derin = new T.DepthTexture(w, h, T.UnsignedIntType); derin.format = T.DepthFormat; derin.minFilter = derin.magFilter = T.NearestFilter;
     const D = dar(), tek = { format: T.RedFormat };

@@ -3,9 +3,9 @@
 // Oyunu güncelleyip yüklerken ONBELLEK numarasını 1 artır.
 // =============================================================
 
-const ONBELLEK = 'sahte-haydut-v44';
+const ONBELLEK = 'sahte-haydut-v45';
 const DOSYALAR = [
-  './', 'index.html', 'style.css', 'gorsel.js', 'doku.js', 'gok.js', 'sekil.js', 'kasaba.js',
+  './', 'index.html', 'style.css', 'gorsel.js', 'doku.js', 'gok.js', 'sekil.js', 'kasaba.js', 'akis.js',
   'insan-veri.js', 'model.js', 'hareket.js', 'karakter.js', 'yapi.js', 'ic.js', 'cami.js', 'sokak.js', 'doga.js', 'hayvan-veri.js', 'hayvan.js', 'tren.js',
   'fizik.js', 'efekt.js', 'sahne.js', 'ag.js', 'ses.js', 'motor.js', 'oyun.js',
   'manifest.webmanifest', 'ikonlar/ikon-192.png', 'ikonlar/ikon-512.png',

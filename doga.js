@@ -682,11 +682,14 @@ float zPuruz = 0.93, zOyuk = 1.0, zEk = 0.0; vec3 zW = normalize( vDN );
   function kasabaKur() {
     const r = Sekil.rastgele(1881), kaya = new Ag(3), KB = [0, 1, 2, 3].map(() => new Ag()), etli = new Ag(), Y = [0, 1, 2, 3].map(() => new Ag(1)), ceyrek = (x, z) => (x > 0 ? 1 : 0) + (z > 0 ? 2 : 0), bol = (x, z) => Y[ceyrek(x, z)];
     const KUM = [[0.90, 0.69, 0.52], [0.86, 0.60, 0.44], [0.90, 0.76, 0.61]], ot1 = [1.05, 0.98, 0.88], ot2 = [0.96, 0.92, 0.85], ada = [1.08, 1.03, 0.90];
-    const bosMu = (x, z, p = 0.06) => !K.icerde(x, z, p) && trafik(x, z) < 0.45;
+    // K.icerde yalnız duvarı bilir; binaların İÇİ de boş değil (halıda, tahta döşemede ot bitmesin)
+    const evde = (x, z, p) => K.icBina(x, z) || K.icBina(x + p, z) || K.icBina(x - p, z) || K.icBina(x, z + p) || K.icBina(x, z - p);
+    const bosMu = (x, z, p = 0.06) => !K.icerde(x, z, p) && !evde(x, z, p) && trafik(x, z) < 0.45;
     // küçük ot öbeği (≤ 0,45 m)
     const tutam = (x, z, kv = 1, b = 1) => { if (!bosMu(x, z)) return; const k = r(), g = bol(x, z); if (k < 0.55) obek(g, kv, x, 0, z, (0.36 + r() * 0.26) * b, (0.18 + r() * 0.16) * b, UV[4], 3, ot2, r, 0.7); else if (k < 0.86) obek(g, kv, x, 0, z, (0.34 + r() * 0.22) * b, (0.30 + r() * 0.15) * b, UV[3], 3, ot1, r, 0.9); else cali1(g, kv, x, 0, z, (0.22 + r() * 0.12) * b, (0.24 + r() * 0.14) * b, UV[2], 6, ada, r); };
-    const cakil = (x, z, b) => { if (K.icerde(x, z, 0.05)) return; const g = 0.45 + r() * 0.5, k = KUM[floor(r() * 3)]; kayaYap(kaya, x, -b * 0.15, z, b, b * (0.7 + r() * 0.6), floor(r() * 9999), 5, 2, [k[0] * g, k[1] * g, k[2] * g], 0.25, 0.86, 1); };
+    const cakil = (x, z, b) => { if (K.icerde(x, z, 0.05) || evde(x, z, 0.05)) return; const g = 0.45 + r() * 0.5, k = KUM[floor(r() * 3)]; kayaYap(kaya, x, -b * 0.15, z, b, b * (0.7 + r() * 0.6), floor(r() * 9999), 5, 2, [k[0] * g, k[1] * g, k[2] * g], 0.25, 0.86, 1); };
     K.susler.forEach((s, i) => {
+      if (s.tur === 'ot' && K.icBina(s.x, s.z)) return;
       if (s.tur === 'agac') { agacYap(KB[ceyrek(s.x, s.z)], bol(s.x, s.z), s, 0, r); for (let k = 0; k < 7; k++) { const t = r() * IKI, d = 0.5 + r() * 1.3; tutam(s.x + cos(t) * d, s.z + sin(t) * d); } }
       else if (s.tur === 'kuruAgac') { kuruYap(KB[ceyrek(s.x, s.z)], bol(s.x, s.z), s, r); for (let k = 0; k < 5; k++) { const t = r() * IKI, d = 0.42 + r() * 0.5; tutam(s.x + cos(t) * d, s.z + sin(t) * d); } }
       else if (s.tur === 'kaya') { const k = KUM[s.cesit % 3], g = 0.92 + r() * 0.16; kayaYap(kaya, s.x, -0.02, s.z, 0.60, 0.74 + r() * 0.12, 100 + i, 22, 10, [k[0] * g, k[1] * g, k[2] * g], 0.36, 0.9); for (let q = 0; q < 9; q++) { const t = r() * IKI, d = 0.66 + r() * 0.35; if (q < 5) tutam(s.x + cos(t) * d, s.z + sin(t) * d); else cakil(s.x + cos(t) * (d + 0.1), s.z + sin(t) * (d + 0.1), 0.035 + r() * 0.06); } }

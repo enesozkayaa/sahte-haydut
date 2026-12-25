@@ -79,7 +79,7 @@
   $('rolHaydutBtn').onclick = () => Ag.eveGonder({ tip: 'rolSec', rol: 'haydut' });
   $('rolSerifBtn').onclick = () => Ag.eveGonder({ tip: 'rolSec', rol: 'serif' });
   Ag.on('katildi', () => ayarYay());
-  const SURUM = 44;   // sw.js ONBELLEK numarasıyla aynı tut; oyuncular farklı sürümdeyse uyarı çıkar
+  const SURUM = 45;   // sw.js ONBELLEK numarasıyla aynı tut; oyuncular farklı sürümdeyse uyarı çıkar
   { const s = document.getElementById('surumYazi'); if (s) s.textContent = 'Sürüm ' + SURUM; }
   const EKLER = ['kan', 'ceset', 'toz', 'arama', 'durbun', 'kopek', 'tanik', 'posta'];
   const EK_EMOJI = { kan: '🩸', ceset: '🗺️', toz: '💨', arama: '🔎', durbun: '🔭', kopek: '🐕', tanik: '👉', posta: '📬' };
@@ -358,10 +358,10 @@
 
   // ---------- Konumlar ----------
   function konumlar(m) {
-    oyun.kalan = m.k;
+    oyun.kalan = m.k; const pt = m.t ?? performance.now(); Akis.geldi(oyun.saat ||= Akis.saat(), pt, performance.now());
     const gorulen = new Set();
     for (let i = 0; i < m.v.length; i += 9) {
-      const no = m.v[i], x = m.v[i + 1] / 10, z = m.v[i + 2] / 10, yaw = m.v[i + 3] / 100, h = m.v[i + 4], tip = m.v[i + 5], durum = m.v[i + 6], y = m.v[i + 7] / 10, nisan = m.v[i + 8] ? m.v[i + 8] / 100 - 3 : null;
+      const no = m.v[i], x = m.v[i + 1] / 100, z = m.v[i + 2] / 100, yaw = m.v[i + 3] / 100, h = m.v[i + 4], tip = m.v[i + 5], durum = m.v[i + 6], y = m.v[i + 7] / 100, nisan = m.v[i + 8] ? m.v[i + 8] / 100 - 3 : null;
       gorulen.add(no);
       let v = varliklar.get(no);
       if (!v || v.tip !== tip) {
@@ -376,14 +376,10 @@
         g.position.set(v?.x ?? x, v?.y ?? y, v?.z ?? z); g.rotation.y = v?.yaw ?? yaw;
         if ((oyun.kanli.get(no) || 0) > performance.now()) Karakter.kanEkle(g, true);
         const yatiyor = v ? !!v.oldu : durum === 1 || durum === 3;   // ilk gördüğümde zaten yerdeyse yığılma gösterilmez
-        v = { yatiyor, g, tip, x: v?.x ?? x, z: v?.z ?? z, y: v?.y ?? y, yaw: v?.yaw ?? yaw, tx: x, tz: z, ty: y, tyaw: yaw, h, durum };
+        v = { yatiyor, g, tip, x: v?.x ?? x, z: v?.z ?? z, y: v?.y ?? y, yaw: v?.yaw ?? yaw, iz: v?.iz || [], h, durum };
         varliklar.set(no, v);
       }
-      // Yumuşak hareket: bir önceki paketten bu pakete, paketler arası süre boyunca düzgün hızla git
-      const simdi = performance.now();
-      v.ox = v.x; v.oz = v.z; v.oy = v.y; v.oyaw = v.yaw;
-      v.aralik = Math.max(60, Math.min(300, simdi - (v.sonPaket || simdi - 100))); v.sonPaket = simdi;
-      v.tx = x; v.tz = z; v.ty = y; v.tyaw = yaw; v.h = h; v.nisan = nisan;
+      Akis.ekle(v.iz, pt, x, z, y, yaw, h, nisan);      // ekrandaki yeri her karede bu izden okunur (akis.js)
       if ((durum === 1 || durum === 3) && !v.oldu) yik(v, no, null, v.yatiyor);
       v.durum = durum;
       if (no === oyun.benimNo) oyun.tip = tip;
@@ -1120,7 +1116,7 @@
   requestAnimationFrame(function bekle(t) { if (donguAcik) return; if (Sahne.hazir) { donguAcik = true; sonT = t; dongu(t); } else requestAnimationFrame(bekle); });
   function dongu(t) {
     requestAnimationFrame(dongu);
-    const dt = Math.min(0.05, (t - sonT) / 1000);
+    const gercekDt = Math.max(0.001, Math.min(0.25, (t - sonT) / 1000)), dt = Math.min(0.05, gercekDt);
     if (!oyun) { if (dokun && t - sonT < 30) return; sonT = t; if (Sahne.hazir && menuGorunur()) { Ses.cevre = false; Sahne.menuKare(dt); } return; }   // menünün arkasında canlı kasaba
     sonT = t;
     bekleGuncelle(t);
@@ -1129,19 +1125,16 @@
     { const k = Sahne.kamera; k.updateMatrixWorld(); bakisM.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse); kesit.setFromProjectionMatrix(bakisM); }
     ayakSesleri(dt);
     hareket(dt);
-    const izleNo = izlenen();
+    const izleNo = izlenen(), yayin = oyun.saat ? Akis.an(oyun.saat, performance.now(), gercekDt * 1000) : 0;
     varliklar.forEach((v, no) => {
       if (no === oyun.benimNo) { v.x = oyun.x; v.z = oyun.z; v.y = oyun.y; v.yaw = oyun.govdeYaw; }
       else {
-        if (v.ox === undefined || Math.hypot(v.tx - v.ox, v.tz - v.oz) > 6) { v.x = v.ox = v.tx; v.z = v.oz = v.tz; v.y = v.oy = v.ty; v.yaw = v.oyaw = v.tyaw; }
-        const a = Math.min(1, (t - (v.sonPaket || 0)) / (v.aralik || 100));   // 0 → 1 arası, paket gelince sıfırlanır
-        v.x = v.ox + (v.tx - v.ox) * a; v.z = v.oz + (v.tz - v.oz) * a; v.y = v.oy + (v.ty - v.oy) * a;
-        const f = ((v.tyaw - v.oyaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; v.yaw = v.oyaw + f * a;
+        if (Akis.bak(v.iz, yayin, _dur)) { v.x = _dur.x; v.z = _dur.z; v.y = _dur.y; v.yaw = _dur.yaw; v.h = _dur.h; v.nisan = _dur.n; }
       }
       v.g.position.set(v.x, v.y, v.z); v.g.rotation.y = v.yaw;
       v.g.visible = !(no === oyun.benimNo && (!oyun.canli || oyun.kamera === 'goz' || oyun.kameraYakin)) && no !== izleNo;
       canBilgi.uzaklik = v.g.position.distanceTo(Sahne.kamera.position) * (oyun.fov / 70); topu.center.set(v.x, v.y + 0.95, v.z); canBilgi.gorunur = kesit.intersectsSphere(topu);
-      Karakter.canlandir(v.g, no === oyun.benimNo ? oyun.h : v.h, dt, canBilgi);
+      Karakter.canlandir(v.g, no === oyun.benimNo ? oyun.h : v.h, no === oyun.benimNo ? dt : gercekDt, canBilgi);
     });
     kopekGuncelle(dt);
     kanVeToz(dt, t);
@@ -1177,7 +1170,7 @@
     if (t - sonHarita > 100) { sonHarita = t; haritaCiz(); }
     Sahne.ciz(dt);
   }
-  const elBilgi = { h: 0, nisan: false };
+  const elBilgi = { h: 0, nisan: false }, _dur = {};
 
   function hareket(dt) {
     if (!oyun.canli && oyun.serbest) { ruhUcusu(dt); return; }
@@ -1235,7 +1228,7 @@
     const t = performance.now();
     if (oyun.canli && t - oyun.sonGonder > 66) {
       oyun.sonGonder = t;
-      Ag.eveGonder({ tip: 'konum', x: Math.round(oyun.x * 100) / 100, z: Math.round(oyun.z * 100) / 100, y: Math.round(oyun.y * 100) / 100, n: oyun.nisan && oyun.canli ? Math.round((ustenNisan() ? oyun.lazerPitch ?? oyun.pitch : oyun.pitch) * 100) / 100 : null, yaw: Math.round(oyun.govdeYaw * 100) / 100, h: oyun.h });
+      Ag.eveGonder({ tip: 'konum', t: Math.round(t), x: Math.round(oyun.x * 100) / 100, z: Math.round(oyun.z * 100) / 100, y: Math.round(oyun.y * 100) / 100, n: oyun.nisan && oyun.canli ? Math.round((ustenNisan() ? oyun.lazerPitch ?? oyun.pitch : oyun.pitch) * 100) / 100 : null, yaw: Math.round(oyun.govdeYaw * 100) / 100, h: oyun.h });
     }
   }
 

@@ -5,7 +5,7 @@
 // =============================================================
 
 const Motor = (() => {
-  const YURU = 1.6, KOS = 4.6;
+  const YURU = 1.6, KOS = 4.6, DURUS = {};
   const ATES_ARA = 1650, ATES_MENZIL = 45;   // istemci 1900 ms bekler; ağ gecikmesi payı
   const SES_YAKIN = 5, SES_UZAK = 22;
   const BEKLEME = 15;          // şerifler başta kaç saniye odada kilitli
@@ -113,6 +113,7 @@ const Motor = (() => {
       case 'konum':
         if (!canlimi(p) || !v) return;
         v.x = +m.x || 0; v.z = +m.z || 0; v.y = Math.max(0, Math.min(Kasaba.KAT_Y, +m.y || 0)); v.yaw = +m.yaw || 0; v.h = Math.max(0, Math.min(10 + Kasaba.ANIMLER.length - 1, m.h | 0));
+        { const g = performance.now(), t = Number.isFinite(m.t) ? m.t : g; v.saat ||= Akis.saat(); v.iz ||= []; Akis.geldi(v.saat, t, g); Akis.ekle(v.iz, t, v.x, v.z, v.y, v.yaw, v.h, null); }   // herkese düzgün akan hareketi göndermek için
         v.nisan = p.rol === 'serif' && typeof m.n === 'number' ? Math.max(-1.3, Math.min(1.2, m.n)) : null;   // şerifin lazerli nişanı (bakış açısı)
         if (p.is && p.is.tur !== 'ara' && Math.hypot(v.x - p.is.x, v.z - p.is.z) > (p.is.r || 0.9)) isIptal(p);   // arama yürürken de sürer
         break;
@@ -356,9 +357,10 @@ const Motor = (() => {
       return false;
     });
     // Konum paketi
-    const v = [];
-    o.varliklar.forEach(x => v.push(x.no, Math.round(x.x * 10), Math.round(x.z * 10), Math.round(x.yaw * 100), x.h, x.tip, x.durum, Math.round((x.y || 0) * 10), x.nisan == null || x.durum ? 0 : Math.round((x.nisan + 3) * 100)));
-    cb.herkese({ tip: 'd', k: Math.max(0, Math.round((o.bitis - simdi) / 1000)), v });
+    // Oyuncuların konumu ev sahibine düzensiz aralıklarla gelir; kasabalılar kadar düzgün yürüsünler diye izlerinden okunur (kurallar hep son gerçek konuma bakar)
+    const v = [], ps = performance.now(), pg = Math.min(1000, ps - (o.sonPaylas || ps)); o.sonPaylas = ps;
+    o.varliklar.forEach(x => { const q = x.oyuncuId && x.iz && !x.durum && Akis.bak(x.iz, Akis.an(x.saat, ps, pg), DURUS) ? DURUS : x; v.push(x.no, Math.round(q.x * 100), Math.round(q.z * 100), Math.round(q.yaw * 100), q.h, x.tip, x.durum, Math.round((q.y || 0) * 100), x.nisan == null || x.durum ? 0 : Math.round((x.nisan + 3) * 100)); });
+    cb.herkese({ tip: 'd', t: Math.round(ps), k: Math.max(0, Math.round((o.bitis - simdi) / 1000)), v });
     if (simdi - o.sonSes > 300) { o.sonSes = simdi; sesTablosu(); }
     // Posta kutularındaki sayı: 10 sn önceye kadar yapılmış görevler
     if (simdi - o.sonPosta > 1000) {

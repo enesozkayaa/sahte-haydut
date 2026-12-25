@@ -319,14 +319,33 @@ const Kasaba = (() => {
   const sayilir = (k, kat) => (!k.kapi || kapiKapali) && (k.kat === 2 || k.kat === kat);
   const katOf = y => (y > 1.6 ? 1 : 0);
 
+  // Yakındaki katıları hemen bulmak için kasaba 2 m'lik karelere bölünür: her karede o kareye değebilecek kutular (KB) ve yuvarlaklar (KE), sırasıyla.
+  // Sonuç hepsini tek tek taramakla birebir aynıdır, yalnız çok daha hızlıdır. Bütün katılar yerleşince kurulur (kareKur).
+  const KARE = 2, KSAY = 100, KPAY = 1.25; let KB = null, KE = null;
+  function kareKur() {
+    const say = v => Math.max(0, Math.min(KSAY - 1, Math.floor(v / KARE) + KSAY / 2)); const kb = Array.from({ length: KSAY * KSAY }, () => []), ke = kb.map(() => []);
+    const koy = (L, n, x1, x2, z1, z2) => { for (let i = say(x1 - KPAY); i <= say(x2 + KPAY); i++) for (let j = say(z1 - KPAY); j <= say(z2 + KPAY); j++) L[i * KSAY + j].push(n); };
+    kutular.forEach((k, n) => koy(kb, n, k.x1, k.x2, k.z1, k.z2)); engeller.forEach((e, n) => koy(ke, n, e.x - e.r, e.x + e.r, e.z - e.r, e.z + e.r)); KB = kb; KE = ke;
+  }
+  const kareNo = (x, z, pay) => { if (!KB || !(pay <= KPAY)) return -1; const i = Math.floor(x / KARE) + KSAY / 2, j = Math.floor(z / KARE) + KSAY / 2; return i >= 0 && j >= 0 && i < KSAY && j < KSAY ? i * KSAY + j : -1; };
+  const sonrasi = (L, n) => { let i = 0; while (i < L.length && L[i] <= n) i++; return i; };
+
   function icerde(x, z, pay = 0, kat = 0) {
+    const c = kareNo(x, z, pay);
+    if (c >= 0) {
+      for (const n of KB[c]) { const k = kutular[n]; if (x > k.x1 - pay && x < k.x2 + pay && z > k.z1 - pay && z < k.z2 + pay && sayilir(k, kat)) return true; }
+      if (kat === 0) for (const n of KE[c]) { const e = engeller[n]; if ((x - e.x) ** 2 + (z - e.z) ** 2 < (e.r + pay) ** 2) return true; }
+      return false;
+    }
     for (const k of kutular) if (sayilir(k, kat) && x > k.x1 - pay && x < k.x2 + pay && z > k.z1 - pay && z < k.z2 + pay) return true;
     if (kat === 0) for (const e of engeller) if ((x - e.x) ** 2 + (z - e.z) ** 2 < (e.r + pay) ** 2) return true;
     return false;
   }
   // Yuvarlak bir karakteri engellerin dışına it
   function it(x, z, r = 0.35, kat = 0) {
-    for (const k of kutular) {
+    let c = kareNo(x, z, r), L = c < 0 ? null : KB[c];
+    for (let s = 0; s < (L || kutular).length; s++) {
+      const n = L ? L[s] : s, k = kutular[n];
       if (!sayilir(k, kat)) continue;
       const yx = Math.max(k.x1, Math.min(x, k.x2)), yz = Math.max(k.z1, Math.min(z, k.z2));
       const dx = x - yx, dz = z - yz, d2 = dx * dx + dz * dz;
@@ -336,11 +355,15 @@ const Kasaba = (() => {
           const s = [x - k.x1, k.x2 - x, z - k.z1, k.z2 - z], m = Math.min(...s);
           if (m === s[0]) x = k.x1 - r; else if (m === s[1]) x = k.x2 + r; else if (m === s[2]) z = k.z1 - r; else z = k.z2 + r;
         }
+        const y = kareNo(x, z, r); if (y !== c) { c = y; L = c < 0 ? null : KB[c]; s = (L ? sonrasi(L, n) : n + 1) - 1; }   // itilince başka kareye geçti: sıradaki kutudan devam
       }
     }
-    if (kat === 0) for (const e of engeller) {
-      const dx = x - e.x, dz = z - e.z, d = Math.hypot(dx, dz), m = e.r + r;
-      if (d < m) { if (d < 1e-4) { x += m; } else { x = e.x + dx / d * m; z = e.z + dz / d * m; } }
+    if (kat === 0) {
+      c = kareNo(x, z, r); L = c < 0 ? null : KE[c];
+      for (let s = 0; s < (L || engeller).length; s++) {
+        const n = L ? L[s] : s, e = engeller[n], dx = x - e.x, dz = z - e.z, d = Math.hypot(dx, dz), m = e.r + r;
+        if (d < m) { if (d < 1e-4) { x += m; } else { x = e.x + dx / d * m; z = e.z + dz / d * m; } const y = kareNo(x, z, r); if (y !== c) { c = y; L = c < 0 ? null : KE[c]; s = (L ? sonrasi(L, n) : n + 1) - 1; } }
+      }
     }
     x = Math.max(-SINIR, Math.min(SINIR, x)); z = Math.max(-SINIR, Math.min(SINIR, z));
     return { x, z };
@@ -382,7 +405,7 @@ const Kasaba = (() => {
     }
     return en;
   }
-  function icerdeBina(x, z, kat = 0, pay = 0) { for (const k of kutular) if (sayilir(k, kat) && x > k.x1 - pay && x < k.x2 + pay && z > k.z1 - pay && z < k.z2 + pay) return true; return false; }
+  function icerdeBina(x, z, kat = 0, pay = 0) { const c = kareNo(x, z, pay); if (c >= 0) { for (const n of KB[c]) { const k = kutular[n]; if (x > k.x1 - pay && x < k.x2 + pay && z > k.z1 - pay && z < k.z2 + pay && sayilir(k, kat)) return true; } return false; } for (const k of kutular) if (sayilir(k, kat) && x > k.x1 - pay && x < k.x2 + pay && z > k.z1 - pay && z < k.z2 + pay) return true; return false; }
 
   // ---------- Katlar ----------
   // Bu noktanın içinde olduğu girilebilir bina (yoksa null)
@@ -472,6 +495,7 @@ const Kasaba = (() => {
     });
   }
 
+  kareKur();   // buradan sonra yeni katı eklenmez
   // ---------- Yürüme ağı (botlar için, zemin kat) ----------
   const ADIM = 6;
   const dugumler = [];
@@ -493,7 +517,8 @@ const Kasaba = (() => {
   }));
   function enYakinDugum(x, z) {
     let en = -1, ed = 1e9;
-    dugumler.forEach((d, i) => { const m = (d.x - x) ** 2 + (d.z - z) ** 2; if (m < ed && m < 400 && d.k.length && yolAcik(x, z, d.x, d.z, 0.3)) { ed = m; en = i; } });
+    const Y = []; dugumler.forEach((d, i) => { const m = (d.x - x) ** 2 + (d.z - z) ** 2; if (m < 400 && d.k.length) Y.push([m, i]); });
+    for (const [, i] of Y.sort((p, q) => p[0] - q[0] || p[1] - q[1])) { const d = dugumler[i]; if (yolAcik(x, z, d.x, d.z, 0.3)) { en = i; break; } }   // yakından uzağa: ilk açık olan en yakınıdır
     if (en < 0) dugumler.forEach((d, i) => { const m = (d.x - x) ** 2 + (d.z - z) ** 2; if (m < ed && d.k.length) { ed = m; en = i; } });
     return en;
   }
@@ -502,7 +527,7 @@ const Kasaba = (() => {
     const a = enYakinDugum(x1, z1), b = enYakinDugum(x2, z2);
     if (a < 0 || b < 0) return [{ x: x2, z: z2 }];
     const onceki = new Map([[a, -1]]), kuyruk = [a];
-    while (kuyruk.length) { const s = kuyruk.shift(); if (s === b) break; for (const n of dugumler[s].k) if (!onceki.has(n)) { onceki.set(n, s); kuyruk.push(n); } }
+    for (let q = 0; q < kuyruk.length; q++) { const s = kuyruk[q]; if (s === b) break; for (const n of dugumler[s].k) if (!onceki.has(n)) { onceki.set(n, s); kuyruk.push(n); } }
     if (!onceki.has(b)) return [{ x: x2, z: z2 }];
     const liste = []; for (let s = b; s !== -1; s = onceki.get(s)) liste.unshift({ x: dugumler[s].x, z: dugumler[s].z });
     liste.push({ x: x2, z: z2 });

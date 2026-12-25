@@ -55,7 +55,13 @@ const Model = (() => {
     g.setIndex(new T.BufferAttribute(I, 1)); const b = []; let y = 0; for (const l of k.l) { b.push([y, l * 3]); y += l * 3; } g.userData.aralik = b; g.boundingSphere = new T.Sphere(new T.Vector3(0, 0.95, 0), 1.35); g.boundingBox = new T.Box3(new T.Vector3(-1, -0.2, -1), new T.Vector3(1, 2.1, 1)); return g;
   }
   const depo = {}, esyaDepo = {};
-  const geo = no => (depo[no] ??= ac(V.tip[no])), esya = ad => (esyaDepo[ad] ??= ac(V.esya[ad]));
+  // Paltonun ve cübbenin altında kalan, hiçbir zaman görünmeyen gömlek parçaları çizilmez: kol geriye gidince koltuk altından taşıyorlardı
+  function altiSil(g, no) {
+    if (no !== 4 && no !== 5 && no !== 8) return g; const P = g.attributes.position.array, X = g.attributes.zX.array, I = g.index.array, n = P.length / 3, G = new Uint8Array(n);
+    for (let i = 0; i < n; i++) { const d = X[i * 4], kat = X[i * 4 + 2], x = Math.abs(P[i * 3]), y = P[i * 3 + 1], z = P[i * 3 + 2]; G[i] = kat === 1 && d === 0 ? (x > 0.10 || z < -0.02) && x < 0.50 && y > 0.85 : no === 4 ? kat === 2 && d === 0 && (y > 1.12 ? x > 0.12 || z < -0.02 : x > 0.185) : kat === 3 && y > 1.16 && y < 1.44 && x > 0.15; }
+    for (let i = 0; i < I.length; i += 3) if (G[I[i]] && G[I[i + 1]] && G[I[i + 2]]) I[i] = I[i + 1] = I[i + 2] = 0; return g;
+  }
+  const geo = no => (depo[no] ??= altiSil(ac(V.tip[no]), no)), esya = ad => (esyaDepo[ad] ??= ac(V.esya[ad]));
 
   // ================= Doku paketi: bütün kumaşlar tek dizi dokuda =================
   const KATMAN = ['kumas', 'kot', 'orgu', 'deri', 'sac', 'ten', 'metal', 'ahsap', 'in_hasir', 'in_kece', 'in_yun'], NK = KATMAN.length;

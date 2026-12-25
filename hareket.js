@@ -65,20 +65,20 @@ const Hareket = (() => {
   // ---------- Ayakta beklerken: ağırlık bir bacaktan ötekine geçer ----------
   function dur(X, t, k) {
     sifir(X); const q = kis(sin(t * 0.62) * 2.4, -1, 1), no = k.t.no;
-    X[KX] = q * 0.034; X[KR] = q * 0.040; X[KW] = -q * 0.05; X[BR] = -q * 0.030; X[GR] = -q * 0.018; X[KY] = -0.010; govde(X, 0.015, 0.0, 0.01, 0.02); X[BK] = 1; sarkik(X, k, 0, t); sarkik(X, k, 1, t);
+    X[KX] = q * 0.034; X[KR] = q * 0.040; X[KW] = -q * 0.05; X[BR] = -q * 0.030; X[GR] = -q * 0.018; X[KY] = 0.006; govde(X, 0.015, 0.0, 0.01, 0.02); X[BK] = 1; sarkik(X, k, 0, t); sarkik(X, k, 1, t);
     if (no === 0 || no === 10) kol(X, 0, 0.190, 0.985, 0.090, -0.42, -0.86, 0.30, -0.55, 0.25, 0.8, -0.35, 0.75, 0.6, 0.0);        // başparmak kemerde
     else if (no === 4 || no === 2) {                                                                                                // eller önde kavuşuk
       kol(X, 0, 0.055, 0.985, 0.215, -0.93, -0.12, 0.34, -0.05, 0.95, 0.3, -0.25, 0.42, 0.36, 0.3); kol(X, 1, 0.035, 0.990, 0.235, -0.92, -0.18, 0.36, -0.02, 0.93, 0.35, -0.25, 0.34, 0.28, 0.3); X[KX] *= 0.5; X[KR] *= 0.5;
     } else if (no === 6) kol(X, 1, 0.115, 1.270, 0.190, -0.55, 0.60, 0.40, 0.35, 0.75, -0.3, -0.2, 0.72, 0.6, 0.0);                  // tulumun askısını tutar
     else if (no === 8) kol(X, 1, 0.180, 0.990, 0.110, -0.50, -0.80, 0.25, -0.50, 0.3, 0.8, -0.4, 0.55, 0.5, 0.0);
   }
-  // ---------- Yürüyüş ve koşu: kollar bacakların tersine ----------
-  function yuru(X, t, k) {
-    sifir(X); const f = k.faz * 2 * PI, c = cos(f - 0.15), s = sin(f - 0.3), r = k.kos, g = k.guc;
-    X[KW] = -c * (0.085 - 0.01 * r) * g; X[GW] = c * (0.20 + 0.14 * r) * g; X[HW] = -c * (0.11 + 0.11 * r) * g; X[KR] = s * 0.045 * g * (1 - 0.3 * r); X[BR] = -s * 0.032 * g; X[GR] = -s * 0.020 * g;
-    govde(X, 0.025 + 0.11 * r, 0.015 + 0.05 * r, 0.015 + 0.06 * r, -0.03 - 0.15 * r + 0.012 * cos(2 * f)); X[BK] = 0.5 * (1 - r);
-    const A = (0.36 + 0.42 * r) * g, of = 0.03 - 0.16 * r, e0 = 0.24 + 1.28 * r;
-    for (let y = 0; y < 2; y++) { const w = y ? c : -c; salla(X, k, y, of + A * w, e0 + (0.17 + 0.10 * r) * w + 0.05 * (1 - g), 0.09 + 0.05 * r, 0.34 + 0.4 * r, 0.12 + 0.30 * r * (0.5 + 0.5 * w)); }
+  // ---------- Yürüyüş ve koşu: leğen bacakla, omuz ve kollar bacağın tersine döner; baş karşıya bakar ----------
+  function yuru(X, _, k) {
+    sifir(X); const t = k.t, f = k.faz * 2 * PI, c = cos(f - 0.13), s = sin(f - 0.3), r = k.kos, g = k.guc, lg = kar(0.133, 0.150, r) * g, om = kar(0.205, 0.345, r) * g;
+    X[KW] = -c * lg; X[GW] = c * om; X[HW] = -c * (om - lg) * 0.92; X[KR] = s * 0.050 * g * (1 - 0.3 * r); X[BR] = -s * 0.034 * g; X[GR] = -s * 0.024 * g;
+    govde(X, 0.028 + 0.105 * r, 0.016 + 0.05 * r + 0.010 * g * cos(2 * f - 0.5), 0.018 + 0.06 * r, -0.036 - 0.15 * r - 0.010 * g * cos(2 * f - 0.5)); X[BK] = 0.5 * (1 - r);
+    const A = (0.37 + 0.41 * r) * g, of = 0.0 - 0.13 * r, e0 = 0.28 + 1.24 * r;
+    for (let y = 0; y < 2; y++) { const w = y ? c : -c; salla(X, k, y, of + A * w, e0 + (0.17 + 0.10 * r) * w * g + 0.04 * (1 - g), 0.09 + 0.05 * r + (t.uzun ? 0.065 : 0), 0.34 + 0.4 * r, 0.12 + 0.30 * r * (0.5 + 0.5 * w)); }
   }
   // ---------- İşler ----------
   const IS = {
@@ -128,22 +128,54 @@ const Hareket = (() => {
   };
   const ISLER = Kasaba.ANIMLER.map(a => IS[a] || IS.calis), OTURAN = new Set([IS.otur, IS.kumar, IS.ye]);
 
-  // ================= Yürüyüş eğrileri: [adım payı, uyluk, diz, ayak eğimi] (derece) =================
-  const EGRI = [
-    [[0, 22, 4, 20], [0.08, 22, 9, 8], [0.16, 20, 15, 0], [0.24, 16, 18, 0], [0.32, 12, 17, 0], [0.48, 3, 11, 0], [0.65, -6, 6, -3], [0.80, -14, 9, -18], [0.90, -16, 21, -38], [1, -12, 41, -58]],
-    [[0, -12, 41, -58], [0.08, -6, 50, -62], [0.21, 3, 60, -50], [0.34, 12, 61, -32], [0.47, 19, 50, -15], [0.60, 23, 33, 0], [0.74, 25, 14, 11], [0.87, 24, 4, 18], [1, 22, 4, 20]],
-    [[0, 27, 15, 8], [0.14, 24, 28, 0], [0.29, 18, 37, 0], [0.43, 11, 42, 0], [0.57, 2, 38, -2], [0.71, -9, 28, -14], [0.86, -19, 17, -36], [1, -26, 11, -62]],
-    [[0, -26, 11, -62], [0.077, -28, 24, -80], [0.154, -22, 47, -95], [0.23, -10, 72, -105], [0.31, 4, 91, -105], [0.385, 17, 101, -92], [0.46, 28, 100, -72], [0.54, 36, 88, -48], [0.615, 41, 69, -28], [0.69, 43, 47, -10], [0.77, 42, 28, 4], [0.85, 38, 16, 10], [0.92, 33, 11, 11], [1, 27, 15, 8]],
-  ].map(L => {
-    const o = new Float32Array(65 * 3);
-    for (let i = 0; i <= 64; i++) {
-      const u = i / 64; let q = 0; while (q < L.length - 2 && L[q + 1][0] < u) q++; const a = L[max(0, q - 1)], b = L[q], c = L[q + 1], d = L[min(L.length - 1, q + 2)], w = c[0] - b[0], t = (u - b[0]) / w, t2 = t * t, t3 = t2 * t;
-      for (let e = 1; e < 4; e++) { const m1 = (c[e] - a[e]) / (c[0] - a[0] || 1) * w, m2 = (d[e] - b[e]) / (d[0] - b[0] || 1) * w; o[i * 3 + e - 1] = ((2 * t3 - 3 * t2 + 1) * b[e] + (t3 - 2 * t2 + t) * m1 + (3 * t2 - 2 * t3) * c[e] + (t3 - t2) * m2) * D2; }
-    }
-    return o;
-  });
-  // n: 0 basma, 1 sallanma · e: 0 uyluk 1 diz 2 ayak · k: koşu payı
-  const egr = (n, u, e, k) => { const q = kis(u, 0, 1) * 64, i = min(63, floor(q)), f = q - i, A = EGRI[n], a = A[i * 3 + e] * (1 - f) + A[i * 3 + 3 + e] * f; if (k <= 0) return a; const B = EGRI[n + 2]; return a + (B[i * 3 + e] * (1 - f) + B[i * 3 + 3 + e] * f - a) * k; };
+  // ================= Adım tablosu =================
+  // Gerçek insan eklem ölçülerine oturtulmuş, basan ayağı kaydırmayan adımlar; her satır bir hız (m/sn), boylar 1 birimlik kişi için metre.
+  // Üreten: araclar/insan/adim-uret.js. L adım çifti boyu · be ayağın yerde kaldığı pay · xb ayağın kalçanın ne kadar önüne bastığı ·
+  // h kalçanın yüksekliği (ortalama + iki dalga) · tp parmak ucunda kalkış · kd leğen dönüşü · st basan ayağın eğimi (0,1°) ·
+  // sp, g, y: havadaki ayağın eğimi (0,1°), yolun ne kadarını aldığı (1/10000), bilek yüksekliği (0,1 mm)
+  const ADIM = [
+    { v: 0.5, L: 0.84, be: 0.64, xb: 0.3097, tp: 22, tg: 1, kd: 0.006, h: [0.9293, -0.0014, 0.0009, 0.0005, -0.0005],
+      st: [110,85,55,33,17,5,0,0,0,0,0,0,0,0,0,0,0,-1,-6,-16,-29,-42,-56,-71,-89,-110,-134,-158,-181,-214,-260,-315,-373],
+      sp: [-373,-405,-433,-452,-459,-454,-438,-415,-386,-354,-320,-286,-252,-217,-182,-146,-110,-76,-44,-16,4,19,29,36,44,52,62,75,88,100,109,113,110],
+      g: [0,128,247,356,455,557,688,873,1116,1406,1730,2078,2450,2848,3275,3738,4249,4817,5437,6102,6801,7502,8156,8717,9164,9501,9734,9875,9949,9978,9986,9988,10000],
+      y: [1855,1875,1892,1917,1960,2018,2078,2123,2142,2137,2106,2051,1978,1890,1793,1691,1589,1492,1405,1333,1280,1252,1247,1258,1274,1289,1297,1295,1285,1269,1251,1232,1216] },
+    { v: 1, L: 1.18, be: 0.605, xb: 0.3862, tp: 27, tg: 1, kd: 0.01, h: [0.9214, -0.0053, -0.0005, 0.0008, -0.0003],
+      st: [169,123,75,42,20,7,1,0,0,0,0,0,0,0,0,0,0,-1,-7,-17,-31,-47,-65,-85,-110,-139,-172,-204,-241,-295,-366,-440,-507],
+      sp: [-507,-544,-571,-585,-583,-567,-542,-510,-474,-435,-395,-354,-312,-269,-226,-184,-142,-103,-67,-35,-7,16,37,56,76,98,122,148,172,190,195,188,169],
+      g: [0,114,211,295,376,485,657,906,1212,1547,1896,2258,2639,3042,3470,3927,4414,4938,5504,6103,6715,7317,7882,8384,8798,9124,9377,9573,9720,9825,9896,9949,10000],
+      y: [1935,1984,2062,2175,2326,2486,2614,2678,2682,2643,2573,2477,2359,2224,2077,1924,1770,1623,1491,1383,1308,1267,1259,1274,1297,1319,1332,1337,1332,1316,1292,1265,1240] },
+    { v: 1.6, L: 1.5, be: 0.578, xb: 0.4583, tp: 30, tg: 1, kd: 0.013, h: [0.911, -0.0124, -0.0036, -0.0001, -0.0011],
+      st: [206,136,71,33,15,5,1,0,0,0,0,0,0,0,0,0,0,-2,-9,-23,-39,-56,-74,-96,-122,-152,-184,-220,-270,-338,-413,-489,-565],
+      sp: [-565,-615,-649,-658,-645,-619,-586,-550,-511,-471,-429,-385,-340,-293,-246,-200,-156,-115,-76,-40,-7,23,49,74,99,126,157,194,232,259,263,244,206],
+      g: [0,136,254,351,466,648,915,1234,1573,1913,2256,2606,2969,3356,3773,4221,4692,5181,5685,6200,6716,7222,7704,8151,8550,8893,9179,9409,9587,9723,9829,9917,10000],
+      y: [1961,2022,2143,2348,2600,2811,2914,2926,2885,2814,2719,2607,2479,2331,2165,1991,1819,1658,1519,1408,1330,1289,1280,1298,1331,1368,1395,1406,1397,1370,1332,1289,1252] },
+    { v: 2.2, L: 1.76, be: 0.552, xb: 0.5113, tp: 32, tg: 1, kd: 0.015, h: [0.9022, -0.0204, -0.0063, -0.0023, -0.0028],
+      st: [218,128,50,14,5,2,0,0,0,0,0,0,0,0,-1,0,1,-2,-9,-24,-45,-67,-89,-113,-139,-167,-199,-237,-285,-345,-418,-506,-603],
+      sp: [-603,-668,-700,-699,-677,-646,-610,-573,-535,-495,-452,-406,-358,-308,-258,-210,-164,-120,-79,-41,-6,27,56,81,106,134,168,212,263,302,308,276,218],
+      g: [0,139,239,341,511,770,1084,1420,1761,2099,2432,2767,3121,3502,3911,4346,4803,5275,5756,6243,6733,7214,7673,8097,8476,8805,9082,9310,9493,9643,9772,9889,10000],
+      y: [1935,1987,2182,2499,2811,2996,3061,3045,2981,2893,2799,2692,2559,2399,2221,2036,1855,1693,1557,1455,1390,1365,1373,1404,1446,1484,1506,1503,1474,1425,1367,1307,1256] },
+    { v: 2.8, L: 1.98, be: 0.39, xb: 0.3679, tp: 30, tg: 0.8, kd: 0.012, h: [0.895, 0.0131, -0.0107, -0.0056, 0.0056],
+      st: [-24,-14,2,14,17,13,7,4,1,-1,-4,-6,-7,-7,-7,-11,-19,-32,-50,-71,-97,-126,-159,-194,-232,-270,-306,-339,-369,-399,-433,-471,-513],
+      sp: [-513,-587,-656,-704,-742,-777,-808,-831,-842,-838,-818,-784,-735,-676,-611,-542,-469,-390,-307,-222,-143,-78,-33,-3,20,42,65,81,81,57,19,-13,-24],
+      g: [0,142,355,666,965,1159,1304,1467,1684,1963,2288,2645,3021,3411,3810,4217,4630,5055,5499,5976,6495,7031,7549,8016,8418,8774,9086,9341,9550,9740,9893,9978,10000],
+      y: [1948,1958,1912,1805,1759,1870,2094,2365,2625,2832,2975,3048,3042,2959,2806,2601,2368,2145,1961,1811,1689,1584,1500,1461,1459,1481,1503,1498,1466,1423,1365,1279,1192] },
+    { v: 3.7, L: 2.5, be: 0.335, xb: 0.3942, tp: 32, tg: 0.8, kd: 0.013, h: [0.8876, 0.0119, -0.0169, -0.0021, 0.004],
+      st: [77,51,26,6,-3,-4,0,3,3,0,-4,-7,-9,-12,-15,-20,-27,-39,-55,-75,-100,-129,-161,-195,-230,-263,-298,-333,-370,-411,-457,-511,-572],
+      sp: [-572,-683,-748,-788,-831,-876,-918,-945,-955,-950,-928,-889,-834,-767,-693,-613,-529,-441,-354,-271,-192,-122,-62,-15,22,49,65,74,84,106,129,119,77],
+      g: [0,199,425,627,782,944,1142,1380,1663,1988,2347,2728,3118,3512,3906,4301,4702,5127,5584,6065,6559,7054,7534,7984,8404,8787,9124,9407,9630,9787,9885,9949,10000],
+      y: [1954,1955,1969,2053,2241,2480,2738,3008,3268,3485,3641,3719,3709,3614,3446,3216,2934,2611,2285,2006,1796,1660,1594,1585,1623,1687,1746,1770,1735,1628,1471,1316,1202] },
+    { v: 4.6, L: 2.95, be: 0.29, xb: 0.4012, tp: 34, tg: 0.8, kd: 0.014, h: [0.8845, 0.0082, -0.0219, -0.0016, 0.0016],
+      st: [92,68,44,23,8,1,-1,0,0,-1,-4,-8,-10,-13,-15,-20,-28,-41,-58,-80,-105,-133,-162,-193,-223,-253,-284,-316,-352,-392,-438,-491,-553],
+      sp: [-553,-718,-822,-861,-896,-940,-986,-1016,-1028,-1021,-998,-957,-896,-824,-745,-660,-569,-474,-381,-293,-210,-135,-70,-17,25,57,75,82,90,112,142,138,92],
+      g: [0,199,375,523,688,890,1132,1405,1715,2064,2441,2832,3224,3615,4002,4384,4771,5182,5622,6087,6566,7048,7521,7969,8385,8767,9104,9392,9626,9793,9888,9950,10000],
+      y: [1975,1993,2141,2427,2744,3034,3296,3567,3827,4033,4171,4232,4205,4096,3916,3676,3366,2995,2611,2266,1999,1826,1749,1753,1812,1899,1981,2017,1975,1821,1577,1351,1213] },
+  ];
+  const AN = 32, GA = { L: 1, be: 0.6, xb: 0.4, tp: 0, tg: 1, kd: 0 }, GAD = Object.keys(GA); let gI = 0, gF = 0;
+  function adimSec(v) { let i = 0; while (i < ADIM.length - 2 && v > ADIM[i + 1].v) i++; const a = ADIM[i], b = ADIM[i + 1]; gI = i; gF = kis((v - a.v) / (b.v - a.v), 0, 1); for (const e of GAD) GA[e] = a[e] + (b[e] - a[e]) * gF; }
+  const oku = (ad, u) => { const q = kis(u, 0, 1) * AN, j = min(AN - 1, floor(q)), r = q - j, a = ADIM[gI][ad], b = ADIM[gI + 1][ad], x = a[j] + (a[j + 1] - a[j]) * r; return x + (b[j] + (b[j + 1] - b[j]) * r - x) * gF; };
+  // Merdivende ayak basamağa basar (basamaklar ic.js ile aynı: 19 tane)
+  const BASAMAK = Kasaba.KAT_Y / 19;
+  function zemin(x, z, y) { let h = Kasaba.zeminY(x, z, y); if (h > 0.001 && h < Kasaba.KAT_Y - 0.001 && Kasaba.icBina(x, z)?.id !== 'kilise') h = (floor(h / BASAMAK) + 0.5) * BASAMAK - 0.015; return abs(h - y) > 0.6 ? y : h; }
 
   // ================= Tip ölçüleri =================
   const tipler = [];
@@ -160,7 +192,7 @@ const Hareket = (() => {
     t.es = uz(d(EL[0], P1[0])) / 0.0930; t.AV = [0, 1].map(y => { const c = t.C.el[y], sg = y ? -1 : 1; return Float64Array.of(...[0, 1, 2].map(e => J[EL[y] * 3 + e] + (c[e] * 0.066 + c[6 + e] * 0.0245 * sg) * t.es)); });
     t.SIL = Float64Array.of(...v.sil);
     if (v.hal) {
-      t.HU = v.hal; t.HL1 = []; t.HL2 = []; t.HC1 = []; t.HC2 = []; t.HA = [];
+      t.HU = v.hal; t.uzun = v.hal[0][1] < 0.46; t.HL1 = []; t.HL2 = []; t.HC1 = []; t.HC2 = []; t.HA = [];
       for (let k = 0; k < 8; k++) { const a = d(HE + k, HF + k), f = v.J[HF + k], u = v.hal[k], b = [u[0] - f[0], u[1] - f[1], u[2] - f[2]], an = k * PI / 4, tx = cos(an), tz = -sin(an); t.HL1.push(uz(a)); t.HL2.push(uz(b)); t.HC1.push(cerceve(...a, tx, 0, tz)); t.HC2.push(uz(b) > 0.03 ? cerceve(...b, tx, 0, tz) : cerceve(0, -1, 0, tx, 0, tz)); t.HA.push([sin(an), cos(an)]); }
     }
     return (tipler[no] = t);
@@ -169,7 +201,7 @@ const Hareket = (() => {
   // ================= Kişi =================
   function kur(no, serif) {
     const t = tipi(no), k = { t, serif, R: new Float64Array(NK * 9), P: Float64Array.from(t.J), X: new Float32Array(NX), XS: new Float32Array(NX), XY: new Float32Array(NX), h: 0, is: dur, t0: random() * 60, gec: 1, gecSure: 0.35, zaman: random() * 9, faz: random(), kos: 0, guc: 0, v: 0, vx: 0, vz: 0, yaw: 0, wx: 0, wy: 0, wz: 0, ilk: true, yurur: false, donme: 0, olu: null, eskiBicak: false, pelY: t.uyY,
-      F: [0, 1].map(() => ({ bx: 0, bz: 0, yon: 0, kip: 0, u: 0, ox: 0, oy: 0, oz: 0, eg: 0, eg0: 0, y0: 0, ax: 0, ay: 0, az: 0, lx: 0, lz: 0, sure: 0.3, tEg: 0 })), nisanVar: false, nisan: 0, nisanC: 0, nisanEgim: 0, tepme: 0, horoz: 0, topuzA: 0, topuzH: 0, bakH: 0, bakP: 0, bakX: 0, bakY: 0, bakT: 0, kirp: 0, kirpT: random() * 4, gozX: 0, gozY: 0, ekK: 0, HP: t.HU ? new Float64Array(16 * 3) : null, HV: t.HU ? new Float64Array(16 * 3) : null, halIlk: true };
+      F: [0, 1].map(() => ({ bx: 0, bz: 0, yon: 0, kip: 0, u: 0, ox: 0, oy: 0, oz: 0, eg: 0, eg0: 0, y0: 0, ax: 0, ay: 0, az: 0, lx: 0, lz: 0, sure: 0.3, tEg: 0, gy: 0, gy0: 0, gy1: null, son: 0, f0: 0, u0: 0, t0: 0, yon0: 0, ters: 0, bs: 0, iner: 0, kay: 0, px: 0, py: 0, pz: 0, rx: 0, ry: 0, rz: 0 })), ters: 0, yg: 0, vg: 0, vh: 0, en: 0, egim: 0, cik: 1, H: new Float64Array(6), nisanVar: false, nisan: 0, nisanC: 0, nisanEgim: 0, tepme: 0, horoz: 0, topuzA: 0, topuzH: 0, bakH: 0, bakP: 0, bakX: 0, bakY: 0, bakT: 0, kirp: 0, kirpT: random() * 4, gozX: 0, gozY: 0, ekK: 0, HP: t.HU ? new Float64Array(16 * 3) : null, HV: t.HU ? new Float64Array(16 * 3) : null, halIlk: true };
     for (let i = 0; i < NK; i++) k.R[i * 9] = k.R[i * 9 + 4] = k.R[i * 9 + 8] = 1; dur(k.X, 0, k); return k;
   }
   // Ayak bileğinin yeri: taban yerde, eg eğimiyle (artı: topuk kalkık, eksi: burun kalkık) → abF ileri, abY yukarı (parmak köküne göre)
@@ -177,41 +209,78 @@ const Hareket = (() => {
   function bilekAt(t, eg) { const c = cos(eg), s = sin(eg); if (eg >= 0) { abF = t.ha * s - t.zb * c; abY = t.ha * c + t.zb * s; } else { abF = t.zh - t.zb + t.ha * s - t.zh * c; abY = t.ha * c + t.zh * s; } }
 
   // ================= Adımlar =================
-  function adimlar(k, dt, sesli) {
-    const t = k.t, kb = t.kb, X = k.X, cy = cos(k.yaw), sy = sin(k.yaw), v = k.v, r = k.kos = yum(2.1, 3.7, v), hizli = OTURAN.has(k.is) || k.is === IS.dans ? false : v > (k.yurur ? 0.24 : 0.40); k.guc = yum(0.15, 1.35, v);
-    const L = (0.62 + 0.50 * v) * (0.4 + 0.6 * kb), be = 0.62 - 0.27 * r, T = L / max(v, 0.35), dx = v > 0.05 ? k.vx / v : sy, dz = v > 0.05 ? k.vz / v : cy, hy = k.pelY, gd = 0.35 + 0.65 * k.guc, ga = 0.45 + 0.55 * k.guc, gz = 0.55 + 0.45 * k.guc;
-    if (hizli && !k.yurur) { const F = k.F, g0 = (F[0].bx - k.wx) * dx + (F[0].bz - k.wz) * dz, g1 = (F[1].bx - k.wx) * dx + (F[1].bz - k.wz) * dz; k.faz = kesir(g0 <= g1 ? be : be + 0.5); }
-    if (!hizli && k.yurur) for (let i = 0; i < 2; i++) { const F = k.F[i]; if (F.kip === 1) { F.kip = 2; F.u = 0; F.sure = 0.24; F.eg0 = F.eg; } }
-    k.yurur = hizli; if (hizli) k.faz = kesir(k.faz + dt / T);
+  // Adım evresi alınan YOLLA ilerler (zamanla değil): gövde yavaşlarsa bacak da yavaşlar, ayak geride kalmaz, topallama olmaz.
+  // Basan ayak yerinden kımıldamaz; havadaki ayak, gövdenin o an nerede olacağına göre yerini bulur.
+  // mx, mz: bu karede alınan yol. Yükseklikler dünyaya göre tutulur (merdiven), en sonda kişinin ayağına göre yazılır.
+  let bx_ = 0, by_ = 0, bz_ = 0, bt_ = 0, be_ = 0;
+  // basan ayak: topuktan parmak ucuna yuvarlanır; pg gövdenin ayağın üstünden ne kadar geçtiği
+  function basan(t, F, pg, yan) {
+    const be = GA.be, T = GA.tp * D2 * yum(be - 0.13 * GA.tg, be + 0.01, pg) * (1 - 0.5 * yan); let eg = -oku('st', pg / be) * 0.1 * D2 * (1 - 0.4 * yan); if (eg < 0) eg *= 1 - 0.8 * F.bs; if (F.iner) eg += F.iner * 0.34 * (1 - yum(0, 0.17, pg)); bilekAt(t, eg);
+    const ile = abF + 0.062 * t.kb * (1 - cos(T)); bx_ = F.bx + sin(F.yon) * ile; bz_ = F.bz + cos(F.yon) * ile; by_ = F.gy + abY + 0.062 * t.kb * sin(T); be_ = eg; bt_ = eg > 0 ? T : eg;
+  }
+  // merdivende topukla parmak ucu aynı basamağa sığsın diye basılacak yer yürüyüş yönünde ne kadar kaymalı (önce: az önceki kayma, karar değişmesin)
+  function basamakKay(x, z, y, cik, D, kb, once) {
+    const h = Kasaba.zeminY(x, z, y) / BASAMAK, f = h - floor(h), lo = (cik ? 0.14 : 0.03) * kb / D, hi = 1 - (cik ? 0.09 : 0.20) * kb / D, g = cik ? 1 : -1; if (h < 0.02 || h > 18.98 || (f >= lo && f <= hi)) return 0;
+    const a = f > hi ? f - hi : f + 1 - hi, b = f > hi ? 1 + lo - f : lo - f; return (once * g > 0 ? b : once * g < 0 ? -a : a < b ? -a : b) * D * g;
+  }
+  function adimlar(k, dt, mx, mz, sesli) {
+    const t = k.t, kb = t.kb, X = k.X, cy = cos(k.yaw), sy = sin(k.yaw), v = k.v, r = k.kos = yum(2.3, 3.4, v), hizli = OTURAN.has(k.is) || k.is === IS.dans ? false : min(v, 1.5 * k.vh) > (k.yurur ? 0.22 : 0.36); k.guc = yum(0.15, 1.35, v);
+    // geri geri giderken adım tersine oynar; yana giderken kısalır
+    const vx = v > 0.05 ? k.vx / v : sy, vz = v > 0.05 ? k.vz / v : cy, on = vx * sy + vz * cy, yan = yum(0.5, 0.95, abs(vx * cy - vz * sy)), ters = k.ters = on < (k.ters ? -0.15 : -0.45) ? 1 : 0, dx = ters ? -vx : vx, dz = ters ? -vz : vz, mer = yum(0.08, 0.24, k.egim), D = BASAMAK / max(0.15, k.egim);
+    { const f = abs(v - k.vg); k.vg += (v - k.vg) * (1 - exp(-dt / (f > 0.35 * v + 0.2 ? 0.07 : 0.28))); } adimSec(k.vg / sqrt(kb)); { const a = ADIM[gI].h, b = ADIM[gI + 1].h, H = k.H, q = k.yurur ? 1 - exp(-dt / 0.05) : 1; for (let i = 0; i < 5; i++) H[i] += (a[i] + (b[i] - a[i]) * gF - H[i]) * q; }
+    const ol = kb * (1 - 0.38 * yan) * (ters ? 0.82 : 1) * (t.no === 9 ? 0.88 : 1), L0 = GA.L * ol, L = kar(L0, 2 * D * max(1, Math.round(0.35 * L0 / D)), mer), be = GA.be, xb = kar(GA.xb * ol, L * be * 0.5, max(yan, 0.6 * mer)), yer = sesli ? zemin : (x, z, y) => y, F0 = k.F[0], F1 = k.F[1]; let ilk = -1;
+    if (hizli && !k.yurur) {      // ilk adım: öndeki ayak basar, ötekisi kalkar
+      const o0 = (F0.bx - k.wx) * dx + (F0.bz - k.wz) * dz, o1 = (F1.bx - k.wx) * dx + (F1.bz - k.wz) * dz, i = F0.kip === 2 && F1.kip !== 2 ? 1 : F1.kip === 2 && F0.kip !== 2 ? 0 : (o0 >= o1) !== !!ters ? 0 : 1;
+      k.faz = kesir(kis((xb - (i ? o1 : o0)) / L, max(0.02, be - 0.47), min(be - 0.03, 0.46)) - i * 0.5); ilk = 1 - i;
+    }
+    if (!hizli && k.yurur) for (const F of k.F) if (F.kip === 1) { F.kip = 2; F.u = 0; F.sure = 0.24; F.eg0 = F.eg; }
+    k.yurur = hizli; k.yg += ((hizli ? 1 : 0) - k.yg) * (1 - exp(-dt / 0.10)); if (hizli) k.faz = kesir(k.faz + kis((mx * dx + mz * dz) / L, -0.24, 0.24));
     for (let i = 0; i < 2; i++) {
-      const F = k.F[i], sg = i ? -1 : 1, o = AY[i];
+      const F = k.F[i], O2 = k.F[1 - i], sg = i ? -1 : 1, o = AY[i]; let ax, ay, az;
       if (hizli) {
-        const ph = kesir(k.faz + i * 0.5), hx = k.wx + cy * sg * t.uyX, hz = k.wz - sy * sg * t.uyX;
-        if (ph < be) {
-          // basan ayak: yerinden kımıldamaz, yalnız topuktan parmağa yuvarlanır
-          if (F.kip) { if (F.kip === 2) { F.bx = k.wx + cy * sg * 0.08 * kb; F.bz = k.wz - sy * sg * 0.08 * kb; F.yon = k.yaw; } F.kip = 0; if (sesli) sesli(F.bx, F.bz, F.yon); }
-          const eg = -egr(0, ph / be, 2, r) * gd; F.eg = eg; bilekAt(t, eg); F.ax = F.bx + sin(F.yon) * abF; F.az = F.bz + cos(F.yon) * abF; F.ay = abY; F.tEg = eg > 0 ? 0 : eg;
-          if (hypot(F.ax - hx, F.az - hz) > 1.05 * kb) { F.bx = hx + dx * 0.2; F.bz = hz + dz * 0.2; F.yon = k.yaw; }
-        } else {
-          // havadaki ayak: eklem eğrisi + ineceği yere kayma
-          const u = (ph - be) / (1 - be), a = egr(1, u, 0, r) * ga, dk = egr(1, u, 1, r) * gz, f = t.Lb1 * sin(a) + t.Lb2 * sin(a - dk), y = -t.Lb1 * cos(a) - t.Lb2 * cos(a - dk);
-          if (F.kip !== 1) { F.kip = 1; const a0 = egr(1, 0, 0, r) * ga, d0 = egr(1, 0, 1, r) * gz, f0 = t.Lb1 * sin(a0) + t.Lb2 * sin(a0 - d0); F.ox = F.ax - hx - dx * f0; F.oz = F.az - hz - dz * f0; F.oy = F.ay - (hy - t.Lb1 * cos(a0) - t.Lb2 * cos(a0 - d0)); F.eg0 = F.eg + egr(1, 0, 2, r) * gd; }
-          const kal = (1 - u) * (1 - be) * T, rx = k.wx + dx * v * kal, rz = k.wz + dz * v * kal, il = L * be * 0.5 - (0.05 + 0.14 * r) * kb + t.zb * 0.62, yn = 0.072 - 0.030 * r, ly = k.yaw + sg * 0.09 * (1 - r), bx = rx + cy * sg * yn * kb + dx * il, bz = rz - sy * sg * yn * kb + dz * il; bilekAt(t, -egr(0, 0, 2, r) * gd);
-          const a1 = egr(1, 1, 0, r) * ga, d1 = egr(1, 1, 1, r) * gz, f1 = t.Lb1 * sin(a1) + t.Lb2 * sin(a1 - d1), h1x = rx + cy * sg * t.uyX, h1z = rz - sy * sg * t.uyX, s = yum(0, 1, u), qx = bx + sin(ly) * abF - h1x - dx * f1, qz = bz + cos(ly) * abF - h1z - dz * f1, qy = abY - (hy - t.Lb1 * cos(a1) - t.Lb2 * cos(a1 - d1));
-          F.ax = hx + dx * f + F.ox * (1 - s) + qx * s; F.az = hz + dz * f + F.oz * (1 - s) + qz * s; F.eg = -egr(1, u, 2, r) * gd + F.eg0 * (1 - yum(0, 0.6, u)); const alt = t.ha * cos(F.eg) + (F.eg > 0 ? t.zb + 0.02 : t.zh) * sin(F.eg);
-          F.ay = max(alt + 0.012 * sin(PI * u), hy + y + F.oy * (1 - s) + qy * s); F.tEg = F.eg * 0.55; F.yon += acf(ly - F.yon) * min(1, dt * 9 + s * 0.2); F.bx = bx; F.bz = bz; F.u = u;
+        const ph = kesir(k.faz + i * 0.5), kalk = pg => {
+          // tam kalkış anındaki duruş (kare o anı kaçırsa da): bacak bir an bile gerilmez
+          const tam = pg !== undefined && (ters ? ph > 0.8 : ph >= be && ph < be + 0.2); F.kip = 1; F.f0 = tam ? (ters ? 1 : be) : ph; F.ox = F.px; F.oy = F.py; F.oz = F.pz; F.eg0 = F.eg; F.t0 = F.tEg;
+          if (tam) { basan(t, F, kis(ters ? pg + 1 - ph : pg - ph + be, -0.1, be + 0.05), yan); F.ox = bx_; F.oy = by_; F.oz = bz_; F.eg0 = be_; F.t0 = bt_; } F.u0 = kis((F.f0 - be) / (1 - be), 0, 1); F.yon0 = F.yon; F.gy0 = F.gy; F.gy1 = null; F.ters = ters; F.kay = 0; F.son = ph;
+        };
+        if (F.kip === 2) { if (ph >= be || i === ilk) kalk(); else F.kip = 0; } else if (i === ilk) kalk();
+        if (F.kip === 0) { const pg = (xb - (F.bx - k.wx) * dx - (F.bz - k.wz) * dz) / L; if ((ters ? ph > be + 0.07 : ph >= be && ph < 0.93) || (!ters && pg > be + 0.07 && ph > 0.3 && ph < 0.93 && O2.kip === 0) || (ters && pg < -0.10 && O2.kip === 0) || pg > 1 || pg < -0.6) kalk(pg); } else if (F.ters !== ters) kalk();
+        if (F.kip === 1) {
+          // havadaki ayak: kalktığı yerden, gövdenin ineceği andaki yerine göre bulunan noktaya
+          const bitti = ters ? ph < be || ph > F.f0 + 0.3 : F.son > 0.5 && ph < 0.5, kal = bitti ? 0 : ters ? ph - be : 1 - ph, dn = kis(k.donme * kal * L / max(v, 0.4), -0.8, 0.8), s1 = sin(dn * 0.5), c1 = cos(dn * 0.5), s2 = sin(dn), c2 = cos(dn), git = ters ? -kal * L : kal * L, bas = xb - (bitti ? L * ph : ters ? L * be : 0), yn = (0.060 - 0.026 * r) * kb * sg, fy = k.yaw + dn;
+          let bx = k.wx + (dx * c1 + dz * s1) * git + (dx * c2 + dz * s2) * bas + cos(fy) * yn, bz = k.wz + (dz * c1 - dx * s1) * git + (dz * c2 - dx * s2) * bas - sin(fy) * yn; if (mer > 0.3 && sesli) { const q = basamakKay(bx, bz, k.wy, k.cik, D, kb, F.kay); if (abs(q) > 0.02) F.kay = q; bx += dx * q; bz += dz * q; }
+          const ly = fy + sg * 0.10 * (1 - 0.6 * r), hg = yer(bx, bz, k.wy);
+          F.gy = F.gy1 === null ? hg : F.gy + (hg - F.gy) * (1 - exp(-dt / 0.045)); F.gy1 = hg; F.bx = bx; F.bz = bz;
+          if (bitti) { F.kip = 0; F.yon = ly; F.gy = hg; F.bs = yum(0.04, 0.13, abs(F.gy - F.gy0)); F.iner = yum(0.04, 0.13, F.gy0 - F.gy); if (sesli) sesli(bx, bz, ly); }
+          else {
+            const p = kis(ters ? (F.f0 - ph) / max(0.02, F.f0 - be) : (ph - F.f0) / max(0.02, 1 - F.f0), 0, 1), uc = ters ? F.u0 * (1 - p) : F.u0 + (1 - F.u0) * p, ue = ters ? 0 : 1, g0 = oku('g', F.u0), gs = kis((oku('g', uc) - g0) / (ue * 1e4 - g0 || 1), 0, 1), dy = F.gy - F.gy0, bsn = yum(0.04, 0.13, abs(dy)), inn = yum(0.04, 0.13, -dy), up = dy > 0, dus = 1 - (up ? 0.50 : 0.30) * mer, yl = u => t.ha + (oku('y', u) * 1e-4 * kb - t.ha) * dus; let e1 = -oku(ters ? 'sp' : 'st', 0) * 0.1 * D2; if (e1 < 0) e1 *= 1 - 0.8 * bsn; e1 += inn * 0.34;
+            bilekAt(t, e1); const ex = bx + sin(ly) * abF, ez = bz + cos(ly) * abF, dis = (0.018 + 0.016 * r) * kb * sin(PI * p) * sg; ax = F.ox + (ex - F.ox) * gs + cy * dis; az = F.oz + (ez - F.oz) * gs - sy * dis;
+            F.eg = -oku('sp', uc) * 0.1 * D2 + (F.eg0 + oku('sp', F.u0) * 0.1 * D2) * (1 - yum(0, 0.5, p)); if (F.eg < 0) F.eg *= 1 - bsn * yum(0.4, 0.9, p) * 0.8; F.eg += inn * 0.34 * yum(0.4, 0.95, p);
+            const yr = F.gy0 + dy * (up ? yum(0, 0.66, p) : yum(0.28, 1, p)) + abs(dy) * 0.10 * sin(PI * p), c0 = F.oy - F.gy0 - yl(F.u0), c9 = abY - yl(ue), alt = t.ha * cos(F.eg) + (F.eg > 0 ? t.zb : t.zh) * sin(F.eg);
+            ay = yr + max(alt + 0.010 * sin(PI * p), yl(uc) + c0 * (1 - yum(0, 0.55, p)) + c9 * yum(0.4, 1, p)); F.tEg = kar(F.t0, F.eg > 0 ? F.eg * 0.5 : F.eg, yum(0, 0.35, p)); F.yon = F.yon0 + acf(ly - F.yon0) * yum(0.05, 0.95, p); F.u = p;
+          }
         }
+        if (F.kip === 0) {
+          const pg = (xb - (F.bx - k.wx) * dx - (F.bz - k.wz) * dz) / L, da = acf(k.yaw - F.yon); if (abs(da) > 0.65) F.yon += da - (da > 0 ? 0.65 : -0.65);
+          basan(t, F, pg, yan); ax = bx_; ay = by_; az = bz_; F.eg = be_; F.tEg = bt_;
+        }
+        F.son = ph;
       } else {
         // ayakta: ayak yerinde durur; yeri değişince küçük adım atar
-        const ex = X[o] * kb, ez = X[o + 1] * kb, hd = k.yaw + X[o + 2], bx = k.wx + cy * ex + sy * ez + sin(hd) * t.zb, bz = k.wz - sy * ex + cy * ez + cos(hd) * t.zb, eg = X[o + 4];
-        if (X[SER + i] > 0.5) { F.kip = 0; F.bx = bx; F.bz = bz; F.yon = hd; F.eg += (eg - F.eg) * min(1, dt * 14); F.ax = bx - sin(hd) * t.zb; F.az = bz - cos(hd) * t.zb; F.ay = max(t.ha, t.ha * cos(F.eg) + t.zb * sin(F.eg)) + X[o + 3] * kb; F.tEg = F.eg * 0.6; continue; }
-        if (F.kip === 0) { const hata = hypot(bx - F.bx, bz - F.bz), da = abs(acf(hd - F.yon)), O2 = k.F[1 - i]; if (hata > 1.6) { F.bx = bx; F.bz = bz; F.yon = hd; } else if ((hata > 0.075 || da > 0.36) && !(O2.kip === 2 && O2.u < 0.62)) { F.kip = 2; F.u = 0; F.sure = 0.27 + min(0.12, hata * 0.25); F.eg0 = F.eg; } }
-        if (F.kip === 2) {
-          if (F.u === 0) { F.ox = F.ax; F.oz = F.az; F.y0 = F.ay; F.oy = F.yon; } F.u = min(1, F.u + dt / F.sure); const u = F.u, s = yum(0, 1, u); bilekAt(t, eg); const hx = bx + sin(hd) * abF, hz = bz + cos(hd) * abF, uz = hypot(hx - F.ox, hz - F.oz);
-          F.ax = kar(F.ox, hx, s); F.az = kar(F.oz, hz, s); F.eg = kar(F.eg0, eg, s) + sin(PI * u) * 0.30 * (1 - u * 0.8); F.ay = kar(F.y0, abY, s) + sin(PI * u) * (0.035 + min(0.07, uz * 0.22)) * kb; F.yon = F.oy + acf(hd - F.oy) * s; F.tEg = F.eg * 0.5;
-          if (u >= 1) { F.kip = 0; F.bx = bx; F.bz = bz; F.yon = hd; if (sesli && uz > 0.08) sesli(bx, bz, hd); }
-        } else { F.eg += (eg - F.eg) * min(1, dt * 7); bilekAt(t, F.eg); F.ax = F.bx + sin(F.yon) * abF; F.az = F.bz + cos(F.yon) * abF; F.ay = abY; F.tEg = 0; }
+        const ex = X[o] * kb, ez = X[o + 1] * kb, hd = k.yaw + X[o + 2], bx = k.wx + cy * ex + sy * ez + sin(hd) * t.zb, bz = k.wz - sy * ex + cy * ez + cos(hd) * t.zb, eg = X[o + 4], hg = F.kip === 0 && hypot(bx - F.bx, bz - F.bz) < 0.075 ? F.gy : yer(bx, bz, k.wy); F.bs = 0;
+        if (X[SER + i] > 0.5) { F.kip = 0; F.bx = bx; F.bz = bz; F.yon = hd; F.gy = hg; F.eg += (eg - F.eg) * min(1, dt * 14); ax = bx - sin(hd) * t.zb; az = bz - cos(hd) * t.zb; ay = hg + max(t.ha, t.ha * cos(F.eg) + t.zb * sin(F.eg)) + X[o + 3] * kb; F.tEg = F.eg * 0.6; }
+        else {
+          if (F.kip === 0) { const hata = hypot(bx - F.bx, bz - F.bz), da = abs(acf(hd - F.yon)); if (hata > 1.6) { F.bx = bx; F.bz = bz; F.yon = hd; F.gy = hg; } else if ((hata > 0.075 || da > 0.36) && !(O2.kip === 2 && O2.u < (hata > 0.42 ? 0.2 : 0.62))) { F.kip = 2; F.u = 0; F.sure = 0.27 + min(0.12, hata * 0.25); F.eg0 = F.eg; } }
+          if (F.kip === 2) {
+            if (F.u === 0) { F.ox = F.px; F.oz = F.pz; F.oy = F.py; F.yon0 = F.yon; F.t0 = F.tEg; } F.u = min(1, F.u + dt / F.sure); const u = F.u, s = yum(0, 1, u); bilekAt(t, eg); const hx = bx + sin(hd) * abF, hz = bz + cos(hd) * abF, uz = hypot(hx - F.ox, hz - F.oz);
+            ax = kar(F.ox, hx, s); az = kar(F.oz, hz, s); F.eg = kar(F.eg0, eg, s) + sin(PI * u) * 0.30 * (1 - u * 0.8); ay = kar(F.oy, hg + abY, s) + sin(PI * u) * (0.035 + min(0.07, uz * 0.22)) * kb; F.yon = F.yon0 + acf(hd - F.yon0) * s; F.tEg = kar(F.t0, F.eg * 0.5, s);
+            if (u >= 1) { F.kip = 0; F.bx = bx; F.bz = bz; F.yon = hd; F.gy = hg; if (sesli && uz > 0.08) sesli(bx, bz, hd); }
+          } else { F.eg += (eg - F.eg) * min(1, dt * 7); bilekAt(t, F.eg); ax = F.bx + sin(F.yon) * abF; az = F.bz + cos(F.yon) * abF; ay = F.gy + abY; F.tEg += -F.tEg * min(1, dt * 10); }
+        }
       }
+      // beklenmedik sıçrama olursa ayak ışınlanmaz, kısa sürede yerine akar
+      const ex = ax - F.px, ey = ay - F.py, ez = az - F.pz, e = exp(-dt / 0.06); F.rx *= e; F.ry *= e; F.rz *= e; if (hypot(ex, ey, ez) > (3.4 + 3.3 * v) * dt + 0.015) { F.rx -= ex; F.ry -= ey; F.rz -= ez; const q = hypot(F.rx, F.ry, F.rz); if (q > 0.9) { F.rx *= 0.9 / q; F.ry *= 0.9 / q; F.rz *= 0.9 / q; } }
+      F.px = ax; F.py = ay; F.pz = az; F.ax = ax + F.rx; F.ay = max(ay + F.ry - k.wy, F.kip ? -9 : ay - k.wy - 0.02); F.az = az + F.rz;
     }
   }
 
@@ -276,6 +345,39 @@ const Hareket = (() => {
       for (let y = 0; y < 2; y++) { const w = kis(0.5 + 0.9 * (y ? -1 : 1) * ux, 0, 1); if (w <= 0) continue; const a = AYA[y] * 3, g = BAL[y] * 3, hh = kis((qy - P[a + 1]) / (P[g + 1] - P[a + 1] || 1), 0, 1), it = (kar(P[a], P[g], hh) - qx) * oX + (kar(P[a + 2], P[g + 2], hh) - qz) * oZ + 0.095 * t.kb; if (it > 0) { qx += oX * it * w; qz += oZ * it * w; } }
       const i2 = 24 + q * 3; yay(H, V, i2, qx, qy, qz, dt, il, vx, vz, dn, 120, 11); boyla(H, i2, fx, fy, fz, L2); if (H[i2 + 1] < 0.02) H[i2 + 1] = 0.02; yonla(R, fb * 9, t.HC2[q], H[i2] - fx, H[i2 + 1] - fy, H[i2 + 2] - fz, tx, ty, tz);
     }
+    if (t.uzun && !olu && k.yg > 0.01) { SO.set(H); sar(k, k.yg); }
+  }
+  const SO = new Float64Array(48);
+  // Uzun etek ve cübbe: kumaş bacağın içinden geçmez. Bacağın beş noktası (uyluk, diz, baldır, bilek, topuk) sekiz telin
+  // çevrelediği kumaşın içinde kalana kadar en yakın teller dışa itilir; bacak geri dönünce kumaş kendi ağırlığıyla iner.
+  const SN = new Float64Array(40);
+  function sar(k, g) {
+    const t = k.t, P = k.P, R = k.R, H = k.HP, V = k.HV, kb = t.kb, cx = P[0], cz = P[2], yb = P[HE * 3 + 1]; let n = 0;
+    for (let y = 0; y < 2; y++) {
+      const u = UYL[y] * 3, b = BAL[y] * 3, a = AYA[y] * 3, p = PAR[y] * 3; const koy = (x, h, z, r) => { SN[n++] = x; SN[n++] = h; SN[n++] = z; SN[n++] = r * kb; };
+      koy(P[u] + (P[b] - P[u]) * 0.62, P[u + 1] + (P[b + 1] - P[u + 1]) * 0.62, P[u + 2] + (P[b + 2] - P[u + 2]) * 0.62, 0.105); koy(P[b], P[b + 1], P[b + 2], 0.090); koy((P[b] + P[a]) / 2, (P[b + 1] + P[a + 1]) / 2, (P[b + 2] + P[a + 2]) / 2, 0.085); koy(P[a], P[a + 1], P[a + 2], 0.080);
+      koy(P[a] - (P[p] - P[a]) * 0.45, P[a + 1] - (P[p + 1] - P[a + 1]) * 0.45 - 0.02, P[a + 2] - (P[p + 2] - P[a + 2]) * 0.45, 0.060);
+    }
+    for (let it = 0; it < 3; it++) {
+      for (let i = 0; i < n; i += 4) for (let q = 0; q < 8; q++) {
+        const A = q * 3, B = (q + 1) % 8 * 3, C = A + 24, D = B + 24, h = SN[i + 1], ym = (H[A + 1] + H[B + 1]) / 2, yh = (H[C + 1] + H[D + 1]) / 2; let u = 0, px = SN[i], pz = SN[i + 2];
+        if (h >= ym) { const f = min(1.45, (yb - ym) / max(0.05, yb - h)); px = cx + (px - cx) * f; pz = cz + (pz - cz) * f; } else u = min(1, (ym - h) / max(0.05, ym - yh));
+        const ax = H[A] + (H[C] - H[A]) * u, az = H[A + 2] + (H[C + 2] - H[A + 2]) * u, ex = H[B] + (H[D] - H[B]) * u - ax, ez = H[B + 2] + (H[D + 2] - H[B + 2]) * u - az, l2 = ex * ex + ez * ez; if (l2 < 1e-6) continue; const l = sqrt(l2), nx = -ez / l, nz = ex / l, s0 = ((px - ax) * ex + (pz - az) * ez) / l2;
+        const d = (nx * (px - ax) + nz * (pz - az) + SN[i + 3]) * (1 - yum(0.12, 0.5, max(-s0, s0 - 1))) * g; if (d <= 0.0005) continue;
+        const s = kis(s0, 0, 1), a = t.HA[q], b = t.HA[(q + 1) % 8], oa = max(0.35, a[0] * nx + a[1] * nz), ob = max(0.35, b[0] * nx + b[1] * nz), w1 = (1 - s) * (1 - u), w2 = s * (1 - u), w3 = (1 - s) * u, w4 = s * u, m = min(0.5, d / ((w1 * w1 + w3 * w3) * oa + (w2 * w2 + w4 * w4) * ob));
+        H[A] += a[0] * m * w1; H[A + 2] += a[1] * m * w1; H[B] += b[0] * m * w2; H[B + 2] += b[1] * m * w2; H[C] += a[0] * m * w3; H[C + 2] += a[1] * m * w3; H[D] += b[0] * m * w4; H[D + 2] += b[1] * m * w4;
+      }
+      // teller uzamaz: dışa açılan uç yukarı kalkar
+      for (let q = 0; q < 8; q++) {
+        const e = (HE + q) * 3, f = q * 3, c = f + 24; let x = H[f] - P[e], z = H[f + 2] - P[e + 2], l = hypot(x, z), L = t.HL1[q]; if (l > L * 0.96) { x *= L * 0.96 / l; z *= L * 0.96 / l; l = L * 0.96; } H[f] = P[e] + x; H[f + 2] = P[e + 2] + z; H[f + 1] = P[e + 1] - sqrt(L * L - l * l);
+        L = t.HL2[q]; x = H[c] - H[f]; z = H[c + 2] - H[f + 2]; l = hypot(x, z); if (l > L * 0.96) { x *= L * 0.96 / l; z *= L * 0.96 / l; l = L * 0.96; } H[c] = H[f] + x; H[c + 2] = H[f + 2] + z; H[c + 1] = max(0.02, H[f + 1] - sqrt(L * L - l * l));
+      }
+    }
+    for (let q = 0; q < 8; q++) {
+      const a = t.HA[q], ux = a[0], uz = a[1], eb = HE + q, fb = HF + q, e = eb * 3, f = q * 3, c = f + 24, tx = R[0] * uz - R[2] * ux, ty = R[3] * uz - R[5] * ux, tz = R[6] * uz - R[8] * ux;
+      for (const i of [f, c]) { const v = V[i] * ux + V[i + 2] * uz, x = H[i] - SO[i], z = H[i + 2] - SO[i + 2]; if (v < 0 && x * ux + z * uz > 0.002) { V[i] -= v * ux; V[i + 2] -= v * uz; } }      // içeri dönüş hızı birikmesin
+      yonla(R, eb * 9, t.HC1[q], H[f] - P[e], H[f + 1] - P[e + 1], H[f + 2] - P[e + 2], tx, ty, tz); P[fb * 3] = H[f]; P[fb * 3 + 1] = H[f + 1]; P[fb * 3 + 2] = H[f + 2]; yonla(R, fb * 9, t.HC2[q], H[c] - H[f], H[c + 1] - H[f + 1], H[c + 2] - H[f + 2], tx, ty, tz);
+    }
   }
   function yay(H, V, i, x, y, z, dt, ilk, vx, vz, dn, K, C) {
     if (ilk) { H[i] = x; H[i + 1] = y; H[i + 2] = z; V[i] = V[i + 1] = V[i + 2] = 0; return; } const a = H[i], b = H[i + 2], w = dn * dt * 0.30; H[i] = a - vx * dt * 0.22 - w * b; H[i + 2] = b - vz * dt * 0.22 + w * a;
@@ -294,12 +396,13 @@ const Hareket = (() => {
   function ilerle(k, wx, wy, wz, yaw, dt, sesli) {
     if (k.ilk || hypot(wx - k.wx, wz - k.wz) > 2.5) {
       k.ilk = false; k.wx = wx; k.wz = wz; k.yaw = yaw; k.vx = k.vz = k.v = 0; k.halIlk = true;
-      for (let i = 0; i < 2; i++) { const F = k.F[i], o = AY[i], ex = k.X[o] * k.t.kb, ez = k.X[o + 1] * k.t.kb + k.t.zb; F.kip = 0; F.eg = 0; F.yon = yaw + k.X[o + 2]; F.bx = wx + cos(yaw) * ex + sin(yaw) * ez; F.bz = wz - sin(yaw) * ex + cos(yaw) * ez; bilekAt(k.t, 0); F.ax = F.bx + sin(F.yon) * abF; F.az = F.bz + cos(F.yon) * abF; F.ay = abY; }
+      for (let i = 0; i < 2; i++) { const F = k.F[i], o = AY[i], ex = k.X[o] * k.t.kb, ez = k.X[o + 1] * k.t.kb + k.t.zb; F.kip = 0; F.eg = 0; F.yon = yaw + k.X[o + 2]; F.bx = wx + cos(yaw) * ex + sin(yaw) * ez; F.bz = wz - sin(yaw) * ex + cos(yaw) * ez; bilekAt(k.t, 0); F.gy = wy; F.ax = F.px = F.bx + sin(F.yon) * abF; F.az = F.pz = F.bz + cos(F.yon) * abF; F.py = wy + abY; F.ay = abY; F.rx = F.ry = F.rz = 0; }
+      k.yg = 0; k.vg = 0; k.vh = 0; k.en = 0; k.egim = 0; k.wy = wy; k.yurur = false;
     }
-    const h = max(dt, 1e-4), a = 1 - exp(-h / 0.10), gx = (wx - k.wx) / h, gz = (wz - k.wz) / h; if (hypot(gx, gz) < 9) { k.vx += (gx - k.vx) * a; k.vz += (gz - k.vz) * a; } k.v = hypot(k.vx, k.vz); const dy = acf(yaw - k.yaw) / h; k.donme += (kis(dy, -6, 6) - k.donme) * (1 - exp(-h / 0.14));
+    const h = max(dt, 1e-4), mx = wx - k.wx, mz = wz - k.wz, gx = mx / h, gz = mz / h, yol = hypot(mx, mz); if (yol / h < 9) k.vh += (yol / h - k.vh) * (1 - exp(-h / 0.02)); const a = 1 - exp(-h / (k.vh < 0.4 * k.v ? 0.045 : 0.11)); if (yol > 1e-4) k.egim += (min(1, abs(wy - k.wy) / yol) - k.egim) * (1 - exp(-yol / 0.22)); if (abs(wy - k.wy) > 1e-4) k.cik = wy > k.wy ? 1 : 0; if (hypot(gx, gz) < 9) { k.vx += (gx - k.vx) * a; k.vz += (gz - k.vz) * a; } k.v = hypot(k.vx, k.vz); const dy = acf(yaw - k.yaw) / h; k.donme += (kis(dy, -6, 6) - k.donme) * (1 - exp(-h / 0.14));
     k.wx = wx; k.wy = wy; k.wz = wz; k.yaw = yaw; k.zaman += dt; k.t0 += dt; k.gec = min(1, k.gec + dt / k.gecSure);
     if (k.serif) { k.nisan = k.nisanVar ? min(1, k.nisan + dt * 6.5) : max(0, k.nisan - dt * 4.5); k.tepme = max(0, k.tepme - dt * 5.5); k.horoz = max(0, k.horoz - dt * 7); k.topuzA += (k.topuzH - k.topuzA) * (1 - exp(-h / 0.05)); }
-    adimlar(k, dt, sesli);
+    adimlar(k, dt, mx, mz, sesli);
     // göz kırpma ve bakışlar
     k.kirpT -= dt; if (k.kirpT < 0) k.kirpT = 1.6 + random() * 4.2; k.kirp = 0.12 + (k.kirpT < 0.16 ? 0.88 * sin(k.kirpT / 0.16 * PI) : 0); k.bakT -= dt; if (k.bakT < 0) { k.bakT = 1.8 + random() * 4.5; k.bakX = random() < 0.35 ? 0 : (random() - 0.5) * 1.5; k.bakY = (random() - 0.6) * 0.24; }
     const b = k.X[BK], e = 1 - exp(-h / 0.22), g = 1 - exp(-h / 0.05); k.bakH += (k.bakX * b - k.bakH) * e; k.bakP += (k.bakY * b - k.bakP) * e; k.gozX += (kis((k.bakX * b - k.bakH) * 0.5, -0.32, 0.32) - k.gozX) * g; k.gozY += (kis(-(k.bakY * b - k.bakP) * 0.5, -0.12, 0.12) - k.gozY) * g;
@@ -325,11 +428,12 @@ const Hareket = (() => {
     // nefes, bakış, dönüşe yatma
     const nf = X[NF] * (1 + 1.6 * k.kos), ns = sin(k.zaman * (1.55 + 1.2 * k.kos)) * nf, dn = kis(k.donme, -3, 3) * (yr ? 1 : 0.5); X[GP] -= 0.010 * ns; X[HP] += 0.007 * ns; X[KO[0] + 13] += 0.012 * ns; X[KO[1] + 13] += 0.012 * ns; X[GW] += dn * 0.055; X[HW] += dn * 0.085 + k.bakH; X[HP] += k.bakP; X[KR] -= dn * k.v * 0.020; X[BR] -= dn * k.v * 0.008;
     // ---- kalça ----
-    const f = k.faz, r = k.kos, g = yr ? k.guc : 0, cy = cos(k.yaw), sy = sin(k.yaw); let kx = X[KX] * kb, ky = X[KY] * kb, kz = X[KZ] * kb; if (g) { kx += 0.020 * kb * (1 - 0.5 * r) * g * sin(2 * PI * (f - 0.06)); ky += g * kb * kar(-0.016 - 0.017 * cos(4 * PI * (f - 0.06)), -0.050 - 0.034 * cos(4 * PI * (f - 0.17)), r); kz += 0.02 * r * kb; }
+    const f = k.faz, r = k.kos, g = k.yg, cy = cos(k.yaw), sy = sin(k.yaw); let kx = X[KX] * kb, ky = X[KY] * kb, kz = X[KZ] * kb;
+    if (g > 0.002) { const H = k.H, q = 4 * PI * f; kx += 0.018 * kb * (1 - 0.5 * r) * g * sin(2 * PI * (f - 0.06)); ky = kar(ky, (H[0] + H[1] * cos(q) + H[2] * sin(q) + H[3] * cos(2 * q) + H[4] * sin(2 * q) - 0.9365 + 0.003 - 0.045 * yum(0.08, 0.24, k.egim)) * kb, g); }
     euler(R, 0, X[KW], X[KP], X[KR]); P[0] = kx; P[1] = J[1] - 0.006 * kb + ky; P[2] = J[2] + kz;
     // bacak yetişsin diye kalça alçalır
-    let en = 0; for (let i = 0; i < 2; i++) { const F = k.F[i], wx = F.ax - k.wx, wz = F.az - k.wz, u = UYL[i], lx = cy * wx - sy * wz, lz = sy * wx + cy * wz; F.lx = lx; F.lz = lz; cocuk(k, u, KALCA); const dx = P[u * 3] - lx, dz = P[u * 3 + 2] - lz, Lm = (t.Lb1 + t.Lb2) * (F.kip === 1 ? 1.03 : 0.9985), q = Lm * Lm - dx * dx - dz * dz, m = F.ay + sqrt(max(0.04, q)) - P[u * 3 + 1]; if (m < en) en = m; }
-    en = max(en, -0.42 * kb); k.pelY = (P[UYL[0] * 3 + 1] + P[UYL[1] * 3 + 1]) / 2 + en; P[1] += en;
+    let en = 0; for (let i = 0; i < 2; i++) { const F = k.F[i], wx = F.ax - k.wx, wz = F.az - k.wz, u = UYL[i], lx = cy * wx - sy * wz, lz = sy * wx + cy * wz; F.lx = lx; F.lz = lz; if (F.kip) continue; cocuk(k, u, KALCA); const dx = P[u * 3] - lx, dz = P[u * 3 + 2] - lz, Lm = (t.Lb1 + t.Lb2) * 0.9985, q = Lm * Lm - dx * dx - dz * dz, m = F.ay + sqrt(max(0.04, q)) - P[u * 3 + 1]; if (m < en) en = m; }
+    en = max(en, (yurIs ? -0.07 - 0.10 * yum(0.08, 0.24, k.egim) : -0.42) * kb); { const q = (en - k.en) * (1 - exp(-dt / (en < k.en ? 0.05 : 0.10))), m = (yurIs ? 0.55 + 0.25 * r : 2) * dt; en = k.en += kis(q, -m, m); } k.pelY = (P[UYL[0] * 3 + 1] + P[UYL[1] * 3 + 1]) / 2 + en; P[1] += en;
     // ---- omurga ----
     cocuk(k, BEL, KALCA); euler(TA, 0, X[BW], X[BP], X[BR]); carp(R, 9, R, 0, TA, 0); cocuk(k, GOGUS, BEL); euler(TA, 0, X[GW], X[GP], X[GR]); carp(R, 18, R, 9, TA, 0);
     cocuk(k, BOYUN, GOGUS); euler(TA, 0, X[HW] * 0.40, X[HP] * 0.45, X[HR] * 0.45); carp(R, 27, R, 18, TA, 0); cocuk(k, BAS, BOYUN); euler(TA, 0, X[HW] * 0.60, X[HP] * 0.55, X[HR] * 0.55); carp(R, 36, R, 27, TA, 0);

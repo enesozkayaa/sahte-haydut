@@ -33,10 +33,11 @@ function agirlikF(k, ad, E, sag) {
   }
 }
 // Kol ile gövde arasındaki kumaş (cübbe, palto): ağırlıklar ağ üstünde yayılır → kol inince yırtılmaz, esner
-function agirlikYay(m, w) {
+const KOLALTI = (x, y) => 0.75 * yumusak(1.02, 1.12, y) * yumusak(1.44, 1.34, y) * yumusak(0.13, 0.18, x), DIRSEK = (x, y, z) => { if (x < 0.22) return 0; const t = kolT(x, y, z); return 0.75 * yumusak(0.13, 0.20, t) * yumusak(0.46, 0.38, t); };
+function agirlikYay(m, w, F) {
   const n = w.length, g = new Int32Array(n), M = new Map(); let u = 0; for (let i = 0; i < n; i++) { const k = Math.round(m.P[i * 3] * 1e4) + ',' + Math.round(m.P[i * 3 + 1] * 1e4) + ',' + Math.round(m.P[i * 3 + 2] * 1e4); let q = M.get(k); if (q === undefined) { q = u++; M.set(k, q); } g[i] = q; }
   const ad = [...new Set(w.flatMap(l => l.map(e => e[0])))], no = Object.fromEntries(ad.map((a, i) => [a, i])), S = ad.length, f = new Float64Array(u), kom = Array.from({ length: u }, () => new Set()); let A = new Float64Array(u * S);
-  for (let i = 0; i < n; i++) { const q = g[i], x = Math.abs(m.P[i * 3]), y = m.P[i * 3 + 1]; for (let a = 0; a < S; a++) A[q * S + a] = 0; w[i].forEach(([k, v]) => { A[q * S + no[k]] = v; }); f[q] = 0.75 * yumusak(1.02, 1.12, y) * yumusak(1.44, 1.34, y) * yumusak(0.13, 0.18, x); }
+  for (let i = 0; i < n; i++) { const q = g[i], x = Math.abs(m.P[i * 3]), y = m.P[i * 3 + 1]; for (let a = 0; a < S; a++) A[q * S + a] = 0; w[i].forEach(([k, v]) => { A[q * S + no[k]] = v; }); f[q] = F(x, y, m.P[i * 3 + 2]); }
   for (let t = 0; t < m.I.length; t += 3) for (let e = 0; e < 3; e++) { const a = g[m.I[t + e]], b = g[m.I[t + (e + 1) % 3]]; if (a !== b) { kom[a].add(b); kom[b].add(a); } }
   for (let t = 0; t < 16; t++) { const Y2 = A.slice(); for (let q = 0; q < u; q++) { if (!f[q] || !kom[q].size) continue; for (let a = 0; a < S; a++) { let s = 0; for (const v of kom[q]) s += A[v * S + a]; Y2[q * S + a] = A[q * S + a] * (1 - f[q]) + f[q] * s / kom[q].size; } } A = Y2; }
   for (let i = 0; i < n; i++) if (f[g[i]]) w[i] = dortle(ad.map((a, j) => [a, A[g[i] * S + j]]));
@@ -113,7 +114,7 @@ function parcalari(T, no) {
     // şapkanın altındaki saç yatık durur
     if (sapkali && /^sac_/.test(ad)) for (let i = 0; i < m.P.length; i += 3) { const y = m.P[i + 1], f = yumusak(1.715, 1.745, y); if (!f) continue; const d = B.yalinBas(m.P[i], y, m.P[i + 2]), g = V.n(Y.egim(B.yalinBas, m.P[i], y, m.P[i + 2], 0.002)), k = Math.max(0, d - 0.0045) * f; for (let e = 0; e < 3; e++) m.P[i + e] -= g[e] * k; }
     const n = m.P.length / 3, F = agirlikF(p.k, ad, E, sag), w = new Array(n); for (let i = 0; i < n; i++) w[i] = m.K && m.K[i] ? dortle(burgu(typeof m.K[i] === 'string' ? [[m.K[i], 1]] : m.K[i], m.P[i * 3], m.P[i * 3 + 1], m.P[i * 3 + 2])) : dortle(F(m.P[i * 3], m.P[i * 3 + 1], m.P[i * 3 + 2]));
-    if (p.k === 'cubbe') agirlikYay(m, w);
+    if (p.k === 'cubbe') agirlikYay(m, w, KOLALTI); else if (ad === 'gomlek') agirlikYay(m, w, DIRSEK);
     if (p.k === 'pant') w.forEach((l, i) => { w[i] = dortle(l.map(([q, v]) => [q.replace(/^(ayak|parmak)/, 'baldir'), v])); });
     let q = { ad, m, w, mt, kat, az: ek.azMal?.[p.mal] || ek.az || 0, k: p.k, bas: ad.startsWith('bas') && p.mal === 'ten', deri: mt.d === 5 && (mt.s === 10 || mt.s === 11), sapka: p.k === 'sapka', silah: /^silah_uzak/.test(ad), asi: p.k === 'etek' || p.k === 'cubbe' };
     if (p.k === 'pant') q = pacali(q); L.push(q);
@@ -134,20 +135,27 @@ function altla(h, L) {
   // itme komşulara yumuşak yayılır (aynı yerdeki köşeler birlikte)
   const kay = new Map(), g = new Int32Array(n); let m = 0; for (let i = 0; i < n; i++) { const a = h.VP[i] + ',' + Math.round(h.P[i * 3] * 2e4) + ',' + Math.round(h.P[i * 3 + 1] * 2e4) + ',' + Math.round(h.P[i * 3 + 2] * 2e4); let q = kay.get(a); if (q === undefined) { q = m++; kay.set(a, q); } g[i] = q; } let D = new Float64Array(m); for (let i = 0; i < n; i++) D[g[i]] = Math.max(D[g[i]], it[i]); const T0 = D.slice();
   for (let t = 0; t < 3; t++) { const S = new Float64Array(m), K2 = new Float64Array(m); for (let q = 0; q < h.I.length; q += 3) for (let e = 0; e < 3; e++) { const a = g[h.I[q + e]], b = g[h.I[q + (e + 1) % 3]]; S[a] += D[b]; K2[a]++; S[b] += D[a]; K2[b]++; } for (let q = 0; q < m; q++) if (K2[q]) D[q] = Math.max(T0[q], 0.62 * S[q] / K2[q] + 0.30 * D[q]); }
+  const deri = t => L[h.TP[t]].deri && L[h.TP[t]].mt.s === 10; for (let i = 0; i < n; i++) { const q = g[i], d = D[q]; if (d < 0.0006 || L[h.VP[i]].deri) continue; const N = [h.N[i * 3], h.N[i * 3 + 1], h.N[i * 3 + 2]], c = is_.at(V.t([h.P[i * 3], h.P[i * 3 + 1], h.P[i * 3 + 2]], V.s(N, 0.0004)), V.s(N, -1), d + 0.004, deri); if (c) D[q] = Math.min(D[q], Math.max(0, c[1] - 0.0028)); }      // derinin altına inmez
   const oy = new Uint8Array(m); for (let i = 0; i < n; i++) { const d = D[g[i]]; if (d < 0.0006) continue; oy[g[i]] = 1; for (let e = 0; e < 3; e++) h.P[i * 3 + e] -= h.N[i * 3 + e] * d; } const NN = new Float64Array(m * 3); for (let q = 0; q < h.I.length; q += 3) { const [a, b, c] = [0, 1, 2].map(e => h.I[q + e] * 3), P = h.P, v = V.x([P[b] - P[a], P[b + 1] - P[a + 1], P[b + 2] - P[a + 2]], [P[c] - P[a], P[c + 1] - P[a + 1], P[c + 2] - P[a + 2]]); for (const j of [a, b, c]) for (let e = 0; e < 3; e++) NN[g[j / 3] * 3 + e] += v[e]; }
   for (let i = 0; i < n; i++) { if (!oy[g[i]]) continue; let v = V.n([NN[g[i] * 3], NN[g[i] * 3 + 1], NN[g[i] * 3 + 2]]), N = [h.N[i * 3], h.N[i * 3 + 1], h.N[i * 3 + 2]]; if (V.d(v, N) < 0) v = V.s(v, -1); v = V.n(V.t(V.s(v, 0.6), V.s(N, 0.4))); if (V.d(v, N) > 0.2) for (let e = 0; e < 3; e++) h.N[i * 3 + e] = v[e]; } return say;
 }
 function gizliAt(h, L, uzunEtek) {
-  const palto = L.some(p => p.k === 'cubbe');   // üstteki kıyafetin tamamen örttüğü iç yüzler çizilmesin
+  // kol kalkınca delik kalmasın: koldaki kumaşı yalnız aynı koldaki kumaş örter, gövdedekini yalnız gövdedeki
+  const palto = L.some(p => p.k === 'cubbe'), kolda = Uint8Array.from({ length: h.P.length / 3 }, (_, i) => (h.W[i].reduce((t, [k, w]) => t + (/^(kol|on|el|is\d|dg\d|bp)/.test(k) ? w : 0), 0) > 0.5 ? (h.P[i * 3] > 0 ? 1 : 2) : 0));   // üstteki kıyafetin tamamen örttüğü iç yüzler çizilmesin
   const is_ = new Isin(h.P, h.I), n = h.P.length / 3, giz = new Uint8Array(n), kat = L.map(p => (p.sapka || p.silah || p.mt.s === 13 || p.mt.s === 15 ? -1 : p.kat)); let say = 0;
-  for (let i = 0; i < n; i++) { const q = h.VP[i], p = L[q]; if (p.sapka || p.silah || (uzunEtek && p.k === 'pant' && h.P[i * 3 + 1] < 0.52)) continue; const N = [h.N[i * 3], h.N[i * 3 + 1], h.N[i * 3 + 2]], P = [h.P[i * 3], h.P[i * 3 + 1], h.P[i * 3 + 2]], [a, b] = teget(N); let ok = true; const gv = palto && /^(gomlek|entari|yelek)/.test(p.ad) && !(Math.abs(P[0]) > 0.24 && kolT(P[0], P[1], P[2]) > 0.38), uz = gv ? 0.13 : P[1] < 0.98 ? 0.16 : 0.085, eg = gv ? 0.35 : 0.75, py = gv ? 0.014 : 0.024; for (const [s, t] of [[0, 0], [eg, 0], [-eg, 0], [0, eg], [0, -eg]]) { const d = V.n(V.t(N, V.t(V.s(a, s), V.s(b, t)))), c = is_.at(V.c(P, V.s(N, 0.001)), d, uz * (s || t ? 1.35 : 1), (t2, w, u, v) => kat[h.TP[t2]] > p.kat && h.D[h.I[t2 * 3]] * (1 - u - v) + h.D[h.I[t2 * 3 + 1]] * u + h.D[h.I[t2 * 3 + 2]] * v > py); if (!c) { ok = false; break; } } if (ok) giz[i] = 1; }
+  for (let i = 0; i < n; i++) { const q = h.VP[i], p = L[q]; if (p.sapka || p.silah || (uzunEtek && p.k === 'pant' && h.P[i * 3 + 1] < 0.52)) continue; const N = [h.N[i * 3], h.N[i * 3 + 1], h.N[i * 3 + 2]], P = [h.P[i * 3], h.P[i * 3 + 1], h.P[i * 3 + 2]], [a, b] = teget(N); let ok = true; const gv = palto && /^(gomlek|entari|yelek)/.test(p.ad) && !(Math.abs(P[0]) > 0.24 && kolT(P[0], P[1], P[2]) > 0.38), uz = gv ? 0.13 : P[1] < 0.98 ? 0.16 : 0.085, eg = gv ? 0.35 : 0.75, py = gv ? 0.014 : 0.024; for (const [s, t] of [[0, 0], [eg, 0], [-eg, 0], [0, eg], [0, -eg]]) { const d = V.n(V.t(N, V.t(V.s(a, s), V.s(b, t)))), c = is_.at(V.c(P, V.s(N, 0.001)), d, uz * (s || t ? 1.35 : 1), (t2, w, u, v) => kat[h.TP[t2]] > p.kat && kolda[h.I[t2 * 3]] === kolda[i] && h.D[h.I[t2 * 3]] * (1 - u - v) + h.D[h.I[t2 * 3 + 1]] * u + h.D[h.I[t2 * 3 + 2]] * v > py); if (!c) { ok = false; break; } } if (ok) giz[i] = 1; }
   const I = [], TP = []; for (let t = 0; t < h.TP.length; t++) { if (giz[h.I[t * 3]] && giz[h.I[t * 3 + 1]] && giz[h.I[t * 3 + 2]]) { say++; continue; } I.push(h.I[t * 3], h.I[t * 3 + 1], h.I[t * 3 + 2]); TP.push(h.TP[t]); } h.I = I; h.TP = TP; return say;
 }
 function tip(no) {
   const T = TIP[no], { L, E } = parcalari(T, no), h = topBirlestir(L), ham = (kenarlar(h), h.TP.length), itilen = altla(h, L), atilan = gizliAt(h, L, L.some(p => p.asi) && L.some(p => p.ad === 'pant' && p.kat === 0)), C = carpit(T), n = h.P.length / 3;
+  // palto ve cübbenin her zaman örttüğü yerler: gömlek kolunun üstü, entarinin yanı ve arkası
+  if (L.some(p => p.k === 'cubbe')) {
+    const at = (q, i) => { const x = Math.abs(h.P[i * 3]), y = h.P[i * 3 + 1], z = h.P[i * 3 + 2], ad = L[q].ad; return ad === 'entari' ? z < -0.03 || (x > 0.15 && y > 0.92) : /^gomlek/.test(ad) && x > 0.2 && kolT(x, y, z) < 0.40; }, I = [], TP = [];
+    for (let t = 0; t < h.TP.length; t++) { const q = h.TP[t], v = [h.I[t * 3], h.I[t * 3 + 1], h.I[t * 3 + 2]]; if (at(q, v[0]) && at(q, v[1]) && at(q, v[2])) continue; I.push(...v); TP.push(q); } h.I = I; h.TP = TP;
+  }
   // pantolonun içine sokulan gömlek: belin altında kalan ucu atılır, kalanı içeri çekilir
   if (L.some(p => p.k === 'pant') && !L.some(p => /^(entari|etek_|korse)/.test(p.ad))) {
-    const gm = q => /^gomlek/.test(L[q].ad), I = [], TP = []; for (let t = 0; t < h.TP.length; t++) { if (gm(h.TP[t]) && Math.max(...[0, 1, 2].map(e => h.P[h.I[t * 3 + e] * 3 + 1])) < 0.990) continue; I.push(h.I[t * 3], h.I[t * 3 + 1], h.I[t * 3 + 2]); TP.push(h.TP[t]); } h.I = I; h.TP = TP;
+    const gm = q => /^gomlek/.test(L[q].ad), I = [], TP = []; for (let t = 0; t < h.TP.length; t++) { if (gm(h.TP[t]) && [0, 1, 2].every(e => h.P[h.I[t * 3 + e] * 3 + 1] < 0.990 && Math.abs(h.P[h.I[t * 3 + e] * 3]) < 0.27)) continue; I.push(h.I[t * 3], h.I[t * 3 + 1], h.I[t * 3 + 2]); TP.push(h.TP[t]); } h.I = I; h.TP = TP;
     for (let i = 0; i < n; i++) { if (!gm(h.VP[i])) continue; const x = h.P[i * 3], y = h.P[i * 3 + 1], z = h.P[i * 3 + 2] + 0.004, r = Math.hypot(x, z), f = yumusak(1.022, 1.004, y) * 0.011 / (r || 1); if (Math.abs(x) > 0.24) continue; h.P[i * 3] -= x * f; h.P[i * 3 + 2] -= z * f; }
   }
   h.TM = new Array(n); for (let i = 0; i < n; i++) { const p = L[h.VP[i]]; if (p.deri) h.TM[i] = tenMaske(h.P[i * 3], h.P[i * 3 + 1], h.P[i * 3 + 2], p.bas); }
@@ -165,7 +173,7 @@ function tip(no) {
   // listeler: [ten yakın][giysi yakın][orta][uzak] — her biri bir öncekinden seyreltilir: köşeler ortak, geçişte sıçrama olmaz
   const sec = f => { const o = []; for (let t = 0; t < h.TP.length; t++) if (f(L[h.TP[t]])) o.push(h.I[t * 3], h.I[t * 3 + 1], h.I[t * 3 + 2]); return o; }, ten0 = sec(p => p.deri), giy0 = sec(p => !p.deri), oran = {}; h.TP.forEach(q => { const a = L[q].ad; oran[a] = (oran[a] || 0) + 1; });
   const YUZB = J1[KN.bas], yuz = (x, y, z) => y > YUZB[1] && z > YUZB[2] + 0.02 && Math.abs(x) < 0.09, azsiz = (l, f) => { const o = []; for (let t = 0; t < l.length; t += 3) if (f(L[h.VP[l[t]]])) o.push(l[t], l[t + 1], l[t + 2]); return o; };
-  const ham3 = new Map(), W5 = (x, y, z) => (yuz(x, y, z) ? 5 : 1); for (const l of [ten0, giy0]) for (let t = 0; t < l.length; t += 3) { const q = h.VP[l[t]]; ham3.set(q, (ham3.get(q) || 0) + 1); }
+  const ham3 = new Map(), W5 = (x, y, z) => (yuz(x, y, z) ? 5 : Math.abs(x) > 0.36 && y > 0.80 && y < 1.12 ? 5 : 1); for (const l of [ten0, giy0]) for (let t = 0; t < l.length; t += 3) { const q = h.VP[l[t]]; ham3.set(q, (ham3.get(q) || 0) + 1); }
   const ten = parcaSeyrek(h, L, ham3, ten0, 1, W5, 1), giy = parcaSeyrek(h, L, ham3, giy0, 1, W5, 1), ort = parcaSeyrek(h, L, ham3, azsiz([...ten, ...giy], p => p.az !== 1), 2, W5, 1), uzk = parcaSeyrek(h, L, ham3, azsiz(ort, p => !p.az), 3, W5, 2),
     cikti = paketle('tip' + no, h, L, [ten, giy, ort, uzk], { ad: T.ad, boy: T.boy, s: +s.toFixed(5), dip: +(-dip * s).toFixed(5), J: J1.map(p => p.map(v => +v.toFixed(4))), hal: var_ ? HL1.map(p => p.map(v => +v.toFixed(4))) : 0, bas: C.o.bas, sil: C.M.silah.y.map((v, e) => +((e === 1 ? v - dip : v) * s).toFixed(4)) });
   console.log(T.ad, 'ham', ham, 'itilen', itilen, 'atılan', atilan, 'yakın ham', ten0.length / 3, giy0.length / 3, 'ten', ten.length / 3, 'giysi', giy.length / 3, 'orta', ort.length / 3, 'uzak', uzk.length / 3, 'köşe', cikti.n, cikti.kb + ' KB |', Object.entries(oran).map(([a, v]) => a + ':' + v).join(' '));

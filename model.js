@@ -106,7 +106,7 @@ float zDug( vec2 p, float r, inout vec2 e ) { float d = length( p ), k = zIc( d 
   const GOV_F = /* glsl */`
 	int zD = int( vX.x + 0.5 ), zS = int( vX.y + 0.5 ); float zPz = vX.w / 100.0; vec2 zq = vU / zOlc[ zD ]; if ( zD == 0 ) zq *= 3.0; if ( zD == 10 ) zq *= 2.2; if ( zD == 2 ) zq *= 1.35;
 	vec4 zA = texture( zDokR, vec3( zq, vX.x ) ), zN = texture( zDokN, vec3( zq, vX.x ) );
-	vec3 zc = vR.rgb, zd = zA.rgb / zOrt[ zD ]; zd = mix( vec3( dot( zd, vec3( 0.3333 ) ) ), zd, 0.45 ); float zp = zA.a, zm = 0.0, zNg = zD == 0 ? 0.35 : zD == 10 ? 0.5 : 1.0, zToza = 0.55; vec2 ze = vec2( 0.0 ); vec3 zEm = vec3( 0.0 );
+	vec3 zc = vR.rgb, zd = zA.rgb / zOrt[ zD ]; zd = mix( vec3( dot( zd, vec3( 0.3333 ) ) ), zd, 0.45 ); float zp = zA.a, zm = 0.0, zNg = zD == 0 ? 0.26 : zD == 10 ? 0.36 : 1.0, zToza = 0.55; vec2 ze = vec2( 0.0 ); vec3 zEm = vec3( 0.0 );
 	zO = mix( 0.22, 1.0, vR.a ) * mix( 1.0, zN.b, 0.8 ); float zDD = vM.x * 0.04, zyz = abs( vB.x ); vec4 zL1 = texture2D( zGurultu, vB.xy * 1.6 + vB.z * vec2( 1.3, 0.9 ) ), zL2 = texture2D( zGurultu, vB.zy * 6.0 + vB.x * vec2( 5.0, 3.0 ) ); vec4 zk0 = zKisi( 240 );
 	if ( zS == 10 || zS == 11 ) {
 		// ---------- ten ve göz ----------
@@ -214,7 +214,7 @@ float zDug( vec2 p, float r, inout vec2 e ) { float d = length( p ), k = zIc( d 
       // iki taraflı kumaş: yüzün sarımına değil köşe normaline bakılır (kat kenarlarında ışık sızmaz)
       if (ad !== 'ten') sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); float faceDirection = dot( normal, normalize( vViewPosition ) ) < -0.28 ? -1.0 : 1.0; normal *= faceDirection; vec3 nonPerturbedNormal = normal;');
     };
-    m.customProgramCacheKey = () => 'insan3-' + ad; return (maller[ad] = m);
+    m.customProgramCacheKey = () => 'insan4-' + ad; return (maller[ad] = m);
   }
   // gölge ağı biraz içeride durur: kumaşın üstünde kendi gölgesinden çizgiler oluşmaz
   let golgeM = null;

@@ -41,7 +41,7 @@ const Karakter = (() => {
 
   // ---------- İskelet: kemikler tek küçük dokuda; duruş yalnız çizilecekken hesaplanır ----------
   // tam ayrıntılı modelin kullanıldığı uzaklık (m), görüntü kalitesine göre
-  const YAKIN = { dusuk: 5, orta: 7, yuksek: 8.5, ultra: 11 };
+  const YAKIN = { dusuk: 4, orta: 5.5, yuksek: 8, ultra: 8.5 };
   class Iskelet {
     constructor(k) { this.k = k; this.boneMatrices = new Float32Array(1024); const t = this.boneTexture = new T.DataTexture(this.boneMatrices, 16, 16, T.RGBAFormat, T.FloatType); t.needsUpdate = true; this.boneTextureSize = 16; this.bones = []; this.boneInverses = []; this.frame = -1; }
     update() { const k = this.k; if (k.kirli && k.gecen >= k.aralik) durusYaz(k); }

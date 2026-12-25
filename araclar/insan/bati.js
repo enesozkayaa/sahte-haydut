@@ -9,6 +9,7 @@ const tek = (m, mal = 'ana') => [{ m, mal }], ikiz = L => L.flatMap(p => [p, { .
 const onZ = (L, y, a = 0) => { const c = cevre(L, y, 0.02); return aciOku(c, a) * Math.cos(a); };
 
 // ---------- Yaka: ense etrafında ayak + devrik yaprak ----------
+const YAKA_AGZI = boyunKes(0.077, 1.490, 1.508, 0.006);      // gömleğin boyun kesiği (kenarı benzetimde sarkmaz)
 function yakaYap(o = {}) {
   const uc = o.uc ?? 0.95, r0 = o.r ?? 0.0715, yA = o.yA ?? 1.488, yE = o.yE ?? 1.541, yO = o.yO ?? 1.518, h0 = o.h0 ?? 0.034, h1 = o.h1 ?? 0.052, ac = o.ac ?? 0.012, acO = o.acO ?? 0.026, zc = -0.026;
   return izgara((u, v) => { const a = (u - 0.5) * 2 * PI * uc, on = yumusak(0.35, 0.95, Math.abs(a) / PI), yT = yE + (yO - yE) * on, s = Math.sin(a), c = Math.cos(a); let r, y, dz = 0.010 * on; if (v < 0.38) { const t = v / 0.38; r = r0 + 0.004 * (1 - t); y = yA - 0.012 * on + (yT - yA + 0.012 * on) * t; } else { const t = (v - 0.38) / 0.62, h = h0 + (h1 - h0) * on ** 2; r = r0 + 0.002 + (ac + (acO - ac) * on) * Math.sin(Math.min(1, t * 1.05) * PI / 2) ** 1.4 + 0.0025 * Math.sin(Math.min(1, t * 4) * PI); y = yT + 0.002 * Math.sin(Math.min(1, t * 5) * PI) - h * t; dz += 0.014 * on * t; } return [s * r * (1 + 0.10 * on * (v > 0.38 ? 1 : 0)), y, zc - c * r * 1.02 + dz]; }, o.nu || 30, 7, { e: 0.3, kal: 0.003, kivir: [0, 1, 1, 1], uv: (u, v) => [u * 0.42, v * 0.10], dis: p => [p[0], 0.2, p[2] - zc], ao: (u, v) => (v < 0.3 ? 0.6 + v : 1) });
@@ -100,8 +101,8 @@ function gozYap() { const [x, y, z] = B.GOZ, r = B.GOZ_R, P = [], N = [], U2 = [
 const parca = {
   // ---- Üst giysiler ----
   gomlek() {
-    const g = tup(bol(GOV, 0.013, 0.014, y => (y < 0.985 ? 0.35 : y < 1.06 ? 0.9 : 1))), k = kolu(0.086, 0.072, 0.066, 0.043);
-    return tek(kumas({ alan: kolluGovde(g, k), sinir: [[-U, 0.84, -0.24], [U, 1.60, 0.24]], h: 0.0098, hedef: 2700, kes: [boyunKes(0.077, 1.494, 1.508), kolKes(0.538), etekKes(0.925)], sim: { boslukF: kalca(0.006, 0.004), bukulme: 0.09, sure: 1.1, igne: (x, y) => (y < 0.955 ? 1 : 0), cekme: (x, y, z, dx, dy, dz) => { const t = kolT(x, y, z), d = Math.abs(dy) / (Math.hypot(dx, dy, dz) + 1e-6); if (Math.abs(x) > 0.24) return t > 0.500 ? 0.88 : t > 0.2 && t < 0.42 ? 1.075 : 1.05; return y < 1.12 ? 1 + 0.06 * d : 1 + 0.025 * d; } } }));
+    const g = tup(bol(GOV, 0.013, 0.014, y => (y < 0.985 ? 0.35 : y < 1.06 ? 0.9 : 1))), k = kolu(0.081, 0.068, 0.063, 0.043);
+    return tek(kumas({ alan: kolluGovde(g, k), sinir: [[-U, 0.84, -0.24], [U, 1.60, 0.24]], h: 0.0098, hedef: 2700, kes: [YAKA_AGZI, kolKes(0.538), etekKes(0.925)], sim: { boslukF: kalca(0.006, 0.004), bukulme: 0.09, sure: 1.1, igne: (x, y, z) => (y < 0.955 || YAKA_AGZI(x, y, z) < 0.32 ? 1 : 0), cekme: (x, y, z, dx, dy, dz) => { const t = kolT(x, y, z), d = Math.abs(dy) / (Math.hypot(dx, dy, dz) + 1e-6); if (Math.abs(x) > 0.24) return t > 0.500 ? 0.88 : t > 0.2 && t < 0.42 ? 1.075 : 1.05; return y < 1.12 ? 1 + 0.06 * d : 1 + 0.025 * d; } } }));
   },
   gomlek_kisa() {    // kolları dirseğe kadar kıvrılmış
     const g = tup(bol(GOV, 0.013, 0.014, y => (y < 0.985 ? 0.35 : 1))), k = kolu(0.088, 0.074, 0.070);
@@ -112,7 +113,7 @@ const parca = {
   },
   yaka() { return [{ m: yakaYap({}), mal: 'ana', k: [['gogus', 0.55], ['boyun', 0.45]] }]; },
   yaka_acik() { return [{ m: yakaYap({ uc: 0.86, acO: 0.036, h1: 0.060, yO: 1.508 }), mal: 'ana', k: [['gogus', 0.75], ['boyun', 0.25]] }]; },
-  yaka_dik() { return [{ m: izgara((u, v) => { const a = (u - 0.5) * 2 * PI * 0.985, on = yumusak(0.4, 1, Math.abs(a) / PI), y0 = 1.484 - 0.012 * on, y1 = 1.538 - 0.020 * on, r = 0.0725 - 0.0035 * v; return [Math.sin(a) * r, y0 + (y1 - y0) * v, -0.026 - Math.cos(a) * r * 1.02 + 0.012 * on]; }, 30, 3, { e: 0.3, kal: 0.004, kivir: [0, 1, 1, 1], uv: (u, v) => [u * 0.42, v * 0.05], dis: p => [p[0], 0, p[2] + 0.026] }), mal: 'ana', k: [['gogus', 0.55], ['boyun', 0.45]] }]; },
+  yaka_dik() { return [{ m: izgara((u, v) => { const a = (u - 0.5) * 2 * PI * 0.985, on = yumusak(0.4, 1, Math.abs(a) / PI), y0 = 1.477 - 0.012 * on, y1 = 1.538 - 0.020 * on, r = 0.0725 - 0.0035 * v; return [Math.sin(a) * r, y0 + (y1 - y0) * v, -0.026 - Math.cos(a) * r * 1.02 + 0.012 * on]; }, 30, 3, { e: 0.3, kal: 0.004, kivir: [0, 1, 1, 1], uv: (u, v) => [u * 0.42, v * 0.05], dis: p => [p[0], 0, p[2] + 0.026] }), mal: 'ana', k: [['gogus', 0.55], ['boyun', 0.45]] }]; },
   yelek_acik() {
     const g = tup(bol(GOV, 0.018, 0.020)); return tek(kumas({ alan: ayna(g), sinir: [[-0.27, 0.80, -0.22], [0.27, 1.60, 0.22]], hedef: 1500, kes: [boyunKes(0.086, 1.440, 1.490), (x, y) => (y < 1.16 ? 1 : Math.hypot((Math.abs(x) - 0.224) / 0.080, (y - 1.385) / 0.145) - 1), (x, y, z) => (y - 0.950 - Math.max(0, 0.05 - Math.abs(x)) * 0.8 * (z > 0 ? 1 : 0)), (x, y, z) => (z < 0.02 ? 1 : (Math.abs(x) - 0.032 - Math.max(0, y - 1.22) * 0.17) * 12)], pay: 0.006, sim: { boslukF: kalca(0.0135, 0.014), bukulme: 0.5, sure: 0.6, cekme: () => 1 } }));
   },
@@ -164,8 +165,8 @@ const parca = {
   // ---- İmam ----
   entari() { const ic = INCE('gomlek', 'pant'), m = asili({ ic, y0: 1.478, y1: 0.075, nA: 44, nY: 24, off: 0.0075, egim: 0.05, kivrim: (a, t) => 0.006 * yumusak(0.3, 1, t) * Math.sin(a * 9 + 0.6), cikis: t => 0.006 + 0.030 * yumusak(0.35, 1, t), kal: 0.003, kivirK: [0, 1, 0, 0] }); m.D = m.D.map(() => 9); return [{ m, mal: 'ana', k: 'etek' }]; },
   cubbe() {
-    const L = [[0.03, 0.292, 0.262, 0.000], [0.20, 0.280, 0.250, 0.000], [0.40, 0.262, 0.230, 0.000], [0.60, 0.242, 0.206, 0.000], [0.78, 0.224, 0.184, 0.000], ...bol(GOV.slice(1), 0.030, 0.034, y => (y > 1.45 ? 0.7 : 1))], g = tup(L), k = kolu(0.106, 0.102, 0.112, 0.132);
-    const m = kumas({ alan: kolluGovde(g, k, 0.06), sinir: [[-U, 0.05, -0.33], [U, 1.60, 0.33]], h: 0.0125, hedef: 3700, kes: [boyunKes(0.086, 1.455, 1.508), (x, y, z) => (z < 0 ? 1 : (Math.abs(x) - 0.040 - 0.018 * yumusak(1.40, 0.10, y)) * 12), kolKes(0.505), etekKes(0.085)], pay: 0.007, sim: { boslukF: (x, y, z) => 0.017 + 0.022 * yumusak(1.03, 0.90, y), bukulme: 0.10, sure: 1.1, cekme: (x, y, z, dx, dy, dz) => (Math.abs(x) > 0.24 && y > 0.95 ? 1.03 : 1.01), yercekimi: 9.8 }, uv: { etek: true } });
+    const L = [[0.03, 0.292, 0.262, 0.000], [0.20, 0.280, 0.250, 0.000], [0.40, 0.262, 0.230, 0.000], [0.60, 0.242, 0.206, 0.000], [0.78, 0.224, 0.184, 0.000], ...bol(GOV.slice(1), 0.030, 0.034, y => (y > 1.45 ? 0.7 : 1))], g = tup(L), k = kolu(0.099, 0.094, 0.098, 0.106);
+    const m = kumas({ alan: kolluGovde(g, k, 0.06), sinir: [[-U, 0.05, -0.33], [U, 1.60, 0.33]], h: 0.0125, hedef: 3700, kes: [boyunKes(0.086, 1.455, 1.508), (x, y, z) => (z < 0 ? 1 : (Math.abs(x) - 0.040 - 0.018 * yumusak(1.40, 0.10, y)) * 12), kolKes(0.478), etekKes(0.085)], pay: 0.007, sim: { boslukF: (x, y, z) => 0.017 + 0.022 * yumusak(1.03, 0.90, y), bukulme: 0.10, sure: 1.1, cekme: (x, y, z, dx, dy, dz) => (Math.abs(x) > 0.24 && y > 0.95 ? 1.03 : 1.01), yercekimi: 9.8 }, uv: { etek: true } });
     return [{ m, mal: 'ana', k: 'cubbe' }];
   },
   sarik() {
@@ -270,9 +271,9 @@ function pantolon(o) {
   const m = kumas({ alan: ayna((x, y, z) => smin(Math.max(h(x, y, z), kas - 0.045 - y), p(x, y, z), 0.035)), sinir: [[-0.30, o.alt - 0.04, -0.22], [0.30, 1.05, 0.24]], hedef: o.hedef, kes: [(x, y) => 1.010 - y, (x, y) => y - o.alt], sim: { bosluk: 0.006, ...o.sim }, pay: 0.005, uv: { kasik: kas - 0.02 } }); return [{ m, mal: 'ana', k: 'pant', bolmu: o.bolmu }];
 }
 function ceketYap(o) {
-  const dar = o.dar || 0, g = tup([...o.L, ...bol(GOV.slice(1), 0.024 - dar, 0.027 - dar, y => (y > 1.03 && y < 1.15 ? 0.72 : 1))]), k = kolu(0.092 - dar, 0.080 - dar, 0.072 - dar, 0.060 - dar), ic = y => 0.010 + (y > o.yB ? (y - o.yB) * o.eg : (o.yB - y) * o.acil);
+  const dar = o.dar || 0, g = tup([...o.L, ...bol(GOV.slice(1), 0.024 - dar, 0.027 - dar, y => (y > 1.03 && y < 1.15 ? 0.72 : 1))]), k = kolu(0.087 - dar, 0.076 - dar, 0.069 - dar, 0.058 - dar), ic = y => 0.010 + (y > o.yB ? (y - o.yB) * o.eg : (o.yB - y) * o.acil);
   const m = kumas({ alan: kolluGovde(g, k), sinir: [[-U, o.alt - 0.05, -0.27], [U, 1.60, 0.27]], h: 0.0112, hedef: o.hedef, kes: [boyunKes(0.084, 1.474, 1.512), (x, y, z) => (z < 0 ? 1 : (Math.abs(x) - ic(y)) * 12), kolKes(0.522), (x, y, z) => y - o.alt - (z > 0 ? 0 : -0.012), (x, y, z) => (z > -0.02 || y > 0.945 ? 1 : (Math.abs(x) - 0.0025) * 30)], pay: 0.006, sim: { boslukF: kalca(0.0185, 0.012), bukulme: 0.30, sure: 1.0, cekme: (x, y, z) => (Math.abs(x) > 0.24 && y > 0.95 ? 1.035 : 1.005) } });
-  const z = onYuz([m.ince, ...INCE('gomlek')]), kl = klapa(z, { yB: o.yB, yT: 1.462, ic, en: 0.066 }), yk = yakaYap({ uc: 0.70, r: 0.081, yA: 1.482, yE: 1.546, yO: 1.500, h0: 0.046, h1: 0.050, ac: 0.018, acO: 0.034, nu: 24 }), dg = [0, 1].map(i => { const y = o.yB - 0.012 - i * 0.085, x = 0.004; return yerlestir(doner([[0.0001, 0.0045], [0.0085, 0.0035], [0.0105, 0.001], [0.0105, -0.002]], 10), [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [ic(y) + 0.022, y, z(ic(y) + 0.022, y) + 0.004]); });
+  const z = onYuz([m.ince, ...INCE('gomlek')]), kl = klapa(z, { yB: o.yB, yT: 1.476, ic, en: 0.066 }), yk = yakaYap({ uc: 0.83, r: 0.080, yA: 1.482, yE: 1.546, yO: 1.500, h0: 0.046, h1: 0.050, ac: 0.018, acO: 0.034, nu: 24 }), dg = [0, 1].map(i => { const y = o.yB - 0.012 - i * 0.085, x = 0.004; return yerlestir(doner([[0.0001, 0.0045], [0.0085, 0.0035], [0.0105, 0.001], [0.0105, -0.002]], 10), [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [ic(y) + 0.022, y, z(ic(y) + 0.022, y) + 0.004]); });
   return [{ m, mal: 'ana', k: 'cubbe' }, { m: yk, mal: 'klapa', k: [['gogus', 0.7], ['boyun', 0.3]] }, ...ikiz([{ m: kl, mal: 'klapa' }]), { m: birles(dg), mal: 'dugme', k: [['bel', 1]] }];
 }
 function kovboySapka(o) {

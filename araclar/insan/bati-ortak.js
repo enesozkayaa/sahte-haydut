@@ -9,7 +9,8 @@ const DEPO = path.join(__dirname, 'pisen'), PI = Math.PI;
 // ================= Gövde şablonu (y: [en, derinlik, z]) =================
 const GOV = [[0.78, 0.190, 0.140, 0.000], [0.86, 0.189, 0.140, -0.004], [0.94, 0.186, 0.134, -0.006], [1.02, 0.176, 0.124, -0.002], [1.10, 0.170, 0.120, -0.002], [1.20, 0.182, 0.126, -0.006], [1.30, 0.200, 0.137, -0.008], [1.38, 0.207, 0.134, -0.012], [1.44, 0.202, 0.112, -0.018], [1.480, 0.172, 0.090, -0.024], [1.505, 0.128, 0.077, -0.028], [1.530, 0.086, 0.071, -0.030], [1.560, 0.074, 0.070, -0.026]];
 const bol = (L, de, dd, f) => L.map(([y, a, b, c]) => { const k = f ? f(y) : 1; return [y, a + de * k, b + dd * k, c]; });
-const boyunKes = (en, on, arka) => (x, y, z) => { if (y < 1.30) return 1; const t = yumusak(-0.06, 0.06, z), alt = arka + (on - arka) * t; return Math.max(Math.hypot(x / en, (z + 0.022) / (en * 1.02)) - 1, (alt - y) / 0.05); };
+// ust: boyun çevresinde kesiğin üstünde halka kalmasın (gömlek)
+const boyunKes = (en, on, arka, ust) => (x, y, z) => { if (y < 1.30) return 1; const t = yumusak(-0.06, 0.06, z), alt = arka + (on - arka) * t, g = Math.max(Math.hypot(x / en, (z + 0.022) / (en * 1.02)) - 1, (alt - y) / 0.05); return ust && Math.hypot(x, z + 0.022) < 0.125 ? Math.min(g, (alt + ust - y) / 0.05) : g; };
 // yalnız kolu keser: gövdenin/eteğin yanlarına dokunmaz (kol eksenine dik uzaklık)
 const kolKes = t => (x, y, z) => { const a = Math.abs(x); if (a < 0.20) return 1; const k = kolT(x, y, z), px = a - B.J.omuz[0] - B.kolY[0] * k, py = y - B.J.omuz[1] - B.kolY[1] * k; return Math.hypot(px, py) > 0.17 ? 1 : t - k; };
 const etekKes = y0 => (x, y, z) => y - y0;

@@ -367,7 +367,42 @@ void b( vec2 u, vec4 h, out vec3 c, out float p, out float e ) { float n = fbm( 
 vec4 y( vec2 u ) { vec4 v = vor( u, vec2( 46.0 ), 1.0 ), v2 = vor( u + 0.2, vec2( 88.0 ), 2.0 ); float c = smoothstep( 0.0, 0.18, v.y - v.x ), g = smoothstep( 0.26, 0.05, v2.x ); return vec4( c * 0.00016 - g * 0.00012 + fbm( u, vec2( 9.0 ), 5, 3.0 ) * 0.0007, c, g, 0.0 ); }`, b: /* glsl */`
 void b( vec2 u, vec4 h, out vec3 c, out float p, out float e ) { float n = fbm( u, vec2( 5.0 ), 5, 5.0 ); c = vec3( 0.93 + 0.10 * n ) * ( 0.96 + 0.04 * h.y ); p = 0.88 + 0.16 * n; e = h.z; }`, ao: 0 },
 
+    // ----- (C2 hayvan/tren) Kısa kürk: v yönünde yatan teller; ek = telin yüksekliği -----
+    hy_kurk: { olcek: 0.30, boy: 1, y: /* glsl */`
+float tel( vec2 u, vec2 n, float t ) { vec2 p = u * n; float s = mod( floor( p.x ), n.x ); p.y += h12( vec2( s, t ) ) * n.y; vec2 i = vec2( s, mod( floor( p.y ), n.y ) ); float v = fract( p.y ), x = abs( fract( p.x ) * 2.0 - 1.0 + ( h12( i + t ) - 0.5 ) * 0.5 );
+	return ( 1.0 - smoothstep( 0.25, 1.0 - 0.55 * v, x ) ) * smoothstep( 0.0, 0.25, v ) * ( 0.55 + 0.45 * h12( i + t + 3.0 ) ) * ( 1.0 - 0.35 * v ); }
+vec4 y( vec2 u ) { vec2 w = u; w.x += ( gk( u, vec2( 4.0, 3.0 ), 1.0 ) - 0.5 ) * 0.055 + ( gk( u, vec2( 11.0, 7.0 ), 2.0 ) - 0.5 ) * 0.018;
+	float a = max( tel( w, vec2( 150.0, 15.0 ), 3.0 ), max( tel( w + vec2( 0.0033, 0.02 ), vec2( 190.0, 18.0 ), 5.0 ) * 0.92, tel( w + 0.013, vec2( 230.0, 20.0 ), 7.0 ) * 0.8 ) ), s = gk( w, vec2( 260.0, 8.0 ), 9.0 ), k = gk( w, vec2( 22.0, 6.0 ), 11.0 ); float h = a * 0.72 + s * 0.28;
+	return vec4( h * 0.00055 + k * 0.0009, h, k, a ); }`, b: /* glsl */`
+void b( vec2 u, vec4 h, out vec3 c, out float p, out float e ) { c = vec3( 0.55 + 0.55 * h.y ) * ( 0.85 + 0.25 * h.z ); p = 0.70; e = sat( h.y * 1.2 ); }`, ao: 3 },
+    // ----- (C2) Kuş tüyü: v yönünde (başa yakın olan üstte) üst üste binen tüyler; ek = tüyün ucu -----
+    hy_tuy: { olcek: 0.16, boy: 0.5, y: /* glsl */`
+vec4 y( vec2 u ) { vec2 n = vec2( 7.0, 10.0 ), p = u * n; vec4 o = vec4( 0.0 ); float iyi = 1e3;
+	for ( int j = 0; j < 3; j ++ ) for ( int i = -1; i < 2; i ++ ) { float r = floor( p.y ) - float( j ), kx = mod( r, 2.0 ) * 0.5, c = floor( p.x - kx ) + float( i ); vec2 id = vec2( mod( c, n.x ), mod( r, n.y ) );
+		vec2 q = vec2( p.x - kx - c - 0.5 + ( h12( id + 1.0 ) - 0.5 ) * 0.22, p.y - r + ( h12( id + 5.0 ) - 0.5 ) * 0.25 ); float L = q.y / 1.95; if ( L < 0.0 || L > 1.0 ) continue; float g = 0.66 * sqrt( max( 0.0, 1.0 - pow( max( 0.0, L - 0.45 ) / 0.55, 2.2 ) ) ), ax = abs( q.x ); if ( ax > g ) continue; if ( r > iyi ) continue; iyi = r;
+		float ken = smoothstep( 0.0, 0.10, g - ax ), kil = 0.5 + 0.5 * sin( ( q.y * 1.3 + ax * 1.8 ) * 70.0 ), sap = smoothstep( 0.035, 0.010, ax ); o = vec4( ( 1.0 - L * 0.55 ) * 0.0012 * ( 0.55 + 0.45 * ken ) - ax * ax * 0.0012 + kil * 0.00008 + sap * 0.00025, ken * ( 0.75 + 0.25 * kil ), h12( id + 9.0 ), L ); }
+	return o; }`, b: /* glsl */`
+void b( vec2 u, vec4 h, out vec3 c, out float p, out float e ) { c = vec3( 0.55 + 0.5 * h.y ) * ( 0.8 + 0.4 * h.z ); p = 0.62; e = h.w; }`, ao: 5 },
+    // ----- (C2) Demiryolu balastı: kırma taş; ek = taşın kendisi -----
+    tr_balast: { olcek: 1.2, boy: 1, y: /* glsl */`
+vec4 y( vec2 u ) { vec2 w = u + ( vec2( gk( u, vec2( 40.0 ), 1.0 ), gk( u, vec2( 40.0 ), 2.0 ) ) - 0.5 ) * 0.014; vec4 v = vor( w, vec2( 22.0 ), 3.0 ), v2 = vor( w + 0.37, vec2( 44.0 ), 4.0 ); float a = smoothstep( 0.02, 0.26, v.y - v.x ), a2 = smoothstep( 0.02, 0.26, v2.y - v2.x ) * step( 0.30, v2.z );
+	float eg = dot( fract( w * 22.0 ) - 0.5, vec2( fract( v.z * 13.0 ) - 0.5, fract( v.z * 7.0 ) - 0.5 ) ), h = a * ( 0.016 + 0.022 * v.z + eg * 0.020 ), h2 = a2 * 0.014 * ( 0.5 + v2.z ); return vec4( max( h, h2 ) + fbm( u, vec2( 70.0 ), 3, 5.0 ) * 0.004, max( a, a2 * 0.8 ), h > h2 ? v.z : v2.z, a ); }`, b: /* glsl */`
+void b( vec2 u, vec4 h, out vec3 c, out float p, out float e ) { float n = fbm( u, vec2( 5.0 ), 5, 8.0 ), t = gk( u, vec2( 300.0 ), 9.0 ); vec3 tas = mix( R( 104.0, 96.0, 88.0 ), R( 168.0, 154.0, 136.0 ), fract( h.z * 5.0 ) ); tas = mix( tas, R( 122.0, 92.0, 70.0 ), step( 0.78, fract( h.z * 11.0 ) ) * 0.7 );
+	c = mix( R( 142.0, 114.0, 80.0 ) * 0.62, tas * ( 0.80 + 0.35 * t ), smoothstep( 0.25, 0.75, h.y ) ) * ( 0.78 + 0.44 * n ); p = 0.95; e = h.y; }`, ao: 5 },
     // ----- Düz plastik / boya: hafif lekeli -----,
+    // ----- (A) Hasır: yan yana dikilmiş örme şeritler -----
+    in_hasir: { olcek: 0.12, boy: 0.5, y: /* glsl */`
+vec4 y( vec2 u ) { vec2 p = u * vec2( 26.0, 13.0 ); float r = floor( p.y ), f = fract( p.y ), yn = f * 2.0 - 1.0, k = p.x + abs( yn ) * 1.15 + mod( r, 2.0 ) * 0.5, id = floor( k ), q = fract( k ) - 0.5; float sap = sqrt( max( 0.0, 1.0 - 3.4 * q * q ) ), ken = sqrt( max( 0.0, 1.0 - pow( abs( yn ), 6.0 ) ) ), lif = gk( vec2( u.x + u.y * 0.4, u.y ), vec2( 90.0, 220.0 ), 2.0 );
+	return vec4( sap * ken * 0.0011 + ( 1.0 - abs( yn ) ) * 0.0004 + lif * 0.00018, sap * ken, h12( vec2( mod( id, 26.0 ), mod( r, 13.0 ) ) ), lif ); }`, b: /* glsl */`
+void b( vec2 u, vec4 h, out vec3 c, out float p, out float e ) { c = mix( vec3( 0.86, 0.76, 0.56 ), vec3( 1.0, 0.97, 0.86 ), h.z ) * ( 0.42 + 0.58 * h.y ) * ( 0.84 + 0.22 * h.w ); p = 0.66 + 0.18 * ( 1.0 - h.y ); e = 0.0; }`, ao: 5 },
+    // ----- (A) Keçe: sık, tüylü yüzey (şapkalar) -----
+    in_kece: { olcek: 0.15, boy: 0.5, y: /* glsl */`
+vec4 y( vec2 u ) { vec2 w = u + ( vec2( gk( u, vec2( 18.0 ), 1.0 ), gk( u, vec2( 18.0 ), 2.0 ) ) - 0.5 ) * 0.05; float a = sirt( w, vec2( 60.0, 24.0 ), 3, 3.0 ), b2 = sirt( w.yx, vec2( 52.0, 28.0 ), 3, 5.0 ), t = gk( u, vec2( 240.0 ), 7.0 ); return vec4( max( a, b2 ) * 0.00045 + t * 0.00022 + fbm( u, vec2( 7.0 ), 4, 6.0 ) * 0.0012, max( a, b2 ), t, 0.0 ); }`, b: /* glsl */`
+void b( vec2 u, vec4 h, out vec3 c, out float p, out float e ) { float n = fbm( u, vec2( 5.0 ), 5, 5.0 ); c = vec3( 0.74 + 0.30 * n ) * ( 0.80 + 0.22 * h.y ) * ( 0.93 + 0.12 * h.z ); p = 0.95; e = 0.0; }`, ao: 2 },
+    // ----- (A) Yünlü takım kumaşı: ince çapraz dokuma -----
+    in_yun: { olcek: 0.11, boy: 0.5, y: /* glsl */`
+vec4 y( vec2 u ) { vec2 p = u * 44.0; float d = fract( ( p.x - p.y ) * 0.5 ), h = sqrt( max( 0.0, 1.0 - pow( d * 2.0 - 1.0, 2.0 ) ) ), ip = 0.5 + 0.5 * cos( ( p.x + p.y ) * PI * 2.0 ), t = gk( u, vec2( 200.0 ), 3.0 ); return vec4( h * 0.00042 + ip * 0.00014 + t * 0.0002 + fbm( u, vec2( 6.0 ), 4, 1.0 ) * 0.0010, h, t, ip ); }`, b: /* glsl */`
+void b( vec2 u, vec4 h, out vec3 c, out float p, out float e ) { float n = fbm( u, vec2( 8.0 ), 5, 5.0 ), l = gk( u, vec2( 120.0, 30.0 ), 9.0 ); c = vec3( 0.72 + 0.26 * h.y ) * ( 0.86 + 0.24 * n ) * ( 0.90 + 0.18 * h.z ) * ( 0.94 + 0.12 * l ); p = 0.93; e = 0.0; }`, ao: 3 },
   };
 
   const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }';

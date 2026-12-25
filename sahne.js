@@ -56,7 +56,7 @@ const Sahne = (() => {
   function saatAyarla(ad) {
     if (!Gok.SAATLER[ad]) ad = 'ikindi'; if (ad === saat) return; saat = ad; const g = GECE[ad] || 0;
     scene.environment = Gok.ayarla(ad, [0.30, 0.22, 0.14]);
-    Yapilar.gece(g); Sokak.gece(g ? 0.35 + 0.65 * g : 0); D()?.saatAyarla?.(ad); H()?.saatAyarla?.(ad); TR()?.saatAyarla?.(ad); E()?.ortam?.({ gece: g, saat: ad });
+    Yapilar.gece(g); Ic.gunIsigi(ad); Sokak.gece(g ? 0.35 + 0.65 * g : 0); D()?.saatAyarla?.(ad); H()?.saatAyarla?.(ad); TR()?.saatAyarla?.(ad); E()?.ortam?.({ gece: g, saat: ad });
     Gorsel.ORTAK.zLambaDis.value = g ? 0.3 + 0.7 * g : 0; Gorsel.kesinti(); Gorsel.golgeYenile();
   }
 

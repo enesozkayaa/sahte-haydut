@@ -222,7 +222,7 @@ void main() {
     atlasPisir(); Gorsel.onarinca?.(atlasPisir);
     const g = new T.InstancedBufferGeometry(), q = new T.BoxGeometry(2, 2, 2); g.index = q.index; g.setAttribute('position', q.attributes.position); const yeni = () => { const a = new T.InstancedBufferAttribute(new Float32Array(IZN * 4), 4); a.setUsage(T.DynamicDrawUsage); return a; };
     g.setAttribute('dP', zP = yeni()); g.setAttribute('dN', zN = yeni()); g.setAttribute('dD', zD = yeni()); g.instanceCount = IZN;
-    const tint = Array.from({ length: 16 }, () => new T.Vector4(0, 0, 0, 0)); tint[1].set(0.40, 0.285, 0.175, 1); tint[2].set(0.36, 0.325, 0.28, 1); tint[3].set(0.50, 0.37, 0.25, 1); tint[5].set(0.36, 0.40, 0.40, 1); tint[6].set(0.42, 0.42, 0.43, 1); tint[7].set(0.165, 0.007, 0.006, 1); tint[8].copy(tint[7]); tint[12].set(0.16, 0.13, 0.10, 1);      // w 1: kendi rengi · 0: yüzeyi koyultur
+    const tint = Array.from({ length: 16 }, () => new T.Vector4(0, 0, 0, 0)); tint[1].set(0.40, 0.285, 0.175, 1); tint[2].set(0.36, 0.325, 0.28, 1); tint[3].set(0.50, 0.37, 0.25, 1); tint[5].set(0.36, 0.40, 0.40, 1); tint[6].set(0.42, 0.42, 0.43, 1); tint[7].set(0.058, 0.0032, 0.0028, 1); tint[8].copy(tint[7]); tint[12].set(0.16, 0.13, 0.10, 1);      // w 1: kendi rengi · 0: yüzeyi koyultur
     const mat = new T.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6, blending: T.CustomBlending, blendEquation: T.AddEquation, blendSrc: T.OneFactor, blendDst: T.SrcAlphaFactor, blendSrcAlpha: T.ZeroFactor, blendDstAlpha: T.OneFactor,
       uniforms: { ...ortakU(), ...derinU(), ...U, zSira, zPik, tIz: { value: atlas.texture }, zTint: { value: tint } },
       vertexShader: ISIKKOD + /* glsl */`
@@ -415,7 +415,7 @@ varying vec2 vK; varying vec3 vI; varying float vDerin; void main() { float r = 
   }
   // Toprakta çizme izi (sol: sol ayak mı). Kaldırımda, içeride iz kalmaz.
   function ayakIzi(x, z, yaw, sol) { if (!hazir) return; const f = F3(); if (f && f.zeminTur(x, z) !== 'toprak') return; izKoy('ayak', H.cizme, x, 0, z, 0, 1, 0, -yaw + rn(0.05), 0.35, 55, sol); }
-  const KANR = [0.24, 0.010, 0.008];
+  const KANR = [0.11, 0.0055, 0.0045];
   // Kanlı elden düşen damla: düşer, yerde 4,5 sn kalan küçük leke bırakır (oyun ipucu: süresi ve boyu eskisiyle aynı)
   function kanDamla(x, y, z) { if (!hazir) return; const g = yer(x, y - 0.2, z); ekle(DAMLA, x, y, z, 0, 0, 0, { renk: KANR, a: 1, b0: 0.034, b1: 0.030, omur: 2, dir: 0.05, g: 1, uz: 0.014, yer: g, bayrak: KAN, dh: 0, acik: acikMi(x, y, z) }); }
   function kanLeke(x, y, z) { izKoy('leke', H.kan, x, y, z, 0, 1, 0, rs(6.283), rs(0.30, 0.25), 4.05); }

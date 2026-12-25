@@ -682,7 +682,7 @@
   }
   // Şerifin namlusundan çıkan ışın (lazer ve atış aynı çizgiden)
   function silahIsini(v, yaw, p) {
-    const boy = v.g.scale.y, cp = Math.cos(p);
+    const boy = v.g.userData.boy || 1, cp = Math.cos(p);
     const d = new THREE.Vector3(Math.sin(yaw) * cp, Math.sin(p), Math.cos(yaw) * cp);
     const o = new THREE.Vector3(v.x - Math.cos(yaw) * 0.35, v.y + 1.48 * boy, v.z + Math.sin(yaw) * 0.35).addScaledVector(d, 0.95);
     return { o, d };
@@ -755,7 +755,7 @@
         const k = Sahne.kamera, kd = new THREE.Vector3(); k.getWorldDirection(kd);
         const hk = isinAt(k.position.x, k.position.y, k.position.z, kd, no, v.y);
         const P = k.position.clone().addScaledVector(kd, Math.min(hk.t, 44));
-        const yaw = oyun.yaw, taban = new THREE.Vector3(v.x - Math.cos(yaw) * 0.35, v.y + 1.48 * v.g.scale.y, v.z + Math.sin(yaw) * 0.35);
+        const yaw = oyun.yaw, taban = new THREE.Vector3(v.x - Math.cos(yaw) * 0.35, v.y + 1.48 * (v.g.userData.boy || 1), v.z + Math.sin(yaw) * 0.35);
         d = P.clone().sub(taban);
         if (d.length() < 1.6) ({ o, d } = silahIsini(v, yaw, oyun.pitch));   // hedef dibimdeyse düz ileri
         else { d.normalize(); o = taban.addScaledVector(d, 0.95); }
@@ -1111,7 +1111,7 @@
   }
 
   // Sadece yerel testte: durumu dışarıdan görmek için
-  if (location.hostname === 'localhost') window.arTest = { mesaj, Sahne, oyun: () => oyun, varliklar, eylem, ates, nisanHedefi };
+  if (location.hostname === 'localhost') window.arTest = { mesaj, ayarOku, dongu, Sahne, oyun: () => oyun, varliklar, eylem, ates, nisanHedefi };
 
   // ---------- Ana döngü ----------
   let sonT = performance.now(), donguAcik = false, trenT = 0;
@@ -1156,7 +1156,7 @@
       if (elSilah.visible) { elBilgi.h = oyun.h; elBilgi.nisan = oyun.nisan; elSilah.userData.guncelle(dt, elBilgi); }
     }
     // Tren herkeste aynı anda geçer (oyun saatine bağlı)
-    { const g = oyun.ayar.sure * 60 - oyun.kalan; if (oyun.kalan > 0 && Math.floor((g - 50) / 170) > trenT && g > 50) { trenT = Math.floor((g - 50) / 170); Tren.baslat?.(); } }
+    { const g = oyun.ayar.sure * 60 - oyun.kalan; if (oyun.kalan > 0 && Math.floor((g - 50) / 170) > trenT && g > 50) { trenT = Math.floor((g - 50) / 170); if (typeof Tren !== 'undefined') Tren.baslat?.(); } }
     { const k = Sahne.kamera; k.getWorldDirection(_yon); Ses.dinleyici?.(k.position.x, k.position.y, k.position.z, Math.atan2(_yon.x, _yon.z)); }
     Sahne.guncelle(dt, varliklar.values());
     // İşaretler hafifçe zıplasın
@@ -1270,14 +1270,14 @@
     const izNo = izlenen(), iv = izNo != null ? varliklar.get(izNo) : null;
     if (iv) {
       const p = iv.nisan ?? -0.04, cp = Math.cos(p), dd = new THREE.Vector3(Math.sin(iv.yaw) * cp, Math.sin(p), Math.cos(iv.yaw) * cp);
-      k.position.set(iv.x + Math.sin(iv.yaw) * 0.2, iv.y + 1.62 * iv.g.scale.y, iv.z + Math.cos(iv.yaw) * 0.2);
+      k.position.set(iv.x + Math.sin(iv.yaw) * 0.2, iv.y + 1.62 * (iv.g.userData.boy || 1), iv.z + Math.cos(iv.yaw) * 0.2);
       k.lookAt(k.position.x + dd.x, k.position.y + dd.y, k.position.z + dd.z);
       oyun.x = iv.x; oyun.z = iv.z; oyun.y = iv.y;   // harita da onu göstersin
       return;
     }
     const cp = Math.cos(oyun.pitch), d = new THREE.Vector3(Math.sin(oyun.yaw) * cp, Math.sin(oyun.pitch), Math.cos(oyun.yaw) * cp);
     const v = varliklar.get(oyun.benimNo);
-    const boy = v ? v.g.scale.y : 1;
+    const boy = v ? v.g.userData.boy || 1 : 1;
     if (oyun.kamera === 'goz' && oyun.canli) {
       const on = Kasaba.icerdeBina(oyun.x + Math.sin(oyun.yaw) * 0.18, oyun.z + Math.cos(oyun.yaw) * 0.18, Kasaba.katOf(oyun.y), 0.22) ? 0 : 0.18;   // duvara dayanınca içini görmesin
       k.position.set(oyun.x + Math.sin(oyun.yaw) * on, oyun.y + 1.66 * boy, oyun.z + Math.cos(oyun.yaw) * on);

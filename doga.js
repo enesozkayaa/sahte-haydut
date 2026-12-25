@@ -48,11 +48,11 @@ float cizme( vec2 u, float f, float hc, float t, float yog ) {
 	float on = length( ( q - vec2( 0.005 * sign( o.x - 0.5 ), 0.045 ) ) / vec2( 0.046, 0.092 ) ), ok = length( ( q + vec2( 0.0, 0.118 ) ) / vec2( 0.037, 0.040 ) ); return max( smoothstep( 1.20, 0.74, on ), smoothstep( 1.20, 0.70, ok ) ) * step( k, yog ) * ( 0.3 + 0.7 * o.y ); }
 vec4 y( vec2 u ) {
 	vec2 w = u + ( vec2( fbm( u, vec2( 17.0 ), 3, 1.0 ), fbm( u, vec2( 17.0 ), 3, 2.0 ) ) - 0.5 ) * 0.024;
-	vec2 n = max( nal( w, 11.0, 0.3636, 1.0, 0.24 ), nal( DON1( w ), 5.0, 0.3578, 5.0, 0.18 ) ); float cz = cizme( DON2( w ), 3.0, 0.4216, 4.0, 0.50 );
+	vec2 n = max( nal( w, 11.0, 0.3636, 1.0, 0.085 ), nal( DON1( w ), 5.0, 0.3578, 5.0, 0.06 ) ); float cz = cizme( DON2( w ), 3.0, 0.4216, 4.0, 0.50 );
 	float ck = max( cukur( DON3( w ), 6.0, 3.0 ), cukur( DON2( w ), 9.0, 6.0 ) * 0.8 ), si = smoothstep( 0.30, 0.62, gk( u, vec2( 23.0 ), 31.0 ) ); n *= si; cz *= 0.4 + 0.6 * si;
 	float t1 = tas( tane( DON1( w ), 17.0, 3.0 ), 0.16, 0.05, 0.22 ) * 0.105, t2 = tas( tane( DON2( u ), 27.0, 4.0 ), 0.34, 0.05, 0.24 ) * 0.047, t3 = tas( tane( DON3( u ), 41.0, 5.0 ), 0.50, 0.08, 0.26 ) * 0.027, t4 = tas( tane( u, 71.0, 6.0 ), 0.22, 0.06, 0.24 ) * 0.056, ta = max( max( t1, t4 ), max( t2, t3 ) );
 	float top = fbm( u, vec2( 31.0 ), 5, 6.0 ), kr = pow( gk( u, vec2( 230.0 ), 7.0 ), 3.0 );
-	float h = fbm( u, vec2( 7.0 ), 4, 2.0 ) * 0.026 + top * 0.022 + kr * 0.0042 + fbm( u, vec2( 110.0 ), 3, 4.0 ) * 0.0058 - n.x * 0.0140 + n.y * 0.0050 - cz * 0.0060 - ck * 0.0110 + ta * 0.62;
+	float h = fbm( u, vec2( 7.0 ), 4, 2.0 ) * 0.026 + top * 0.022 + kr * 0.0042 + fbm( u, vec2( 110.0 ), 3, 4.0 ) * 0.0058 - n.x * 0.0060 + n.y * 0.0012 - cz * 0.0060 - ck * 0.0110 + ta * 0.62;
 	return vec4( h, max( n.x, cz * 0.5 ), step( 0.0004, ta ) * smoothstep( 0.0, 0.0022, ta ), fract( ta * 7919.0 + top * 3.0 ) ); }`, b: /* glsl */`
 void b( vec2 u, vec4 h, out vec3 c, out float p, out float e ) {
 	float n = fbm( u, vec2( 17.0 ), 5, 11.0 ), k = fbm( u, vec2( 23.0 ), 4, 12.0 ), g = gk( u, vec2( 420.0 ), 13.0 ), g3 = h12( floor( u / zPx ) ), g4 = gk( u, vec2( 170.0 ), 15.0 );

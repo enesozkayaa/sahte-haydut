@@ -403,6 +403,19 @@ void b( vec2 u, vec4 h, out vec3 c, out float p, out float e ) { float n = fbm( 
     in_yun: { olcek: 0.11, boy: 0.5, y: /* glsl */`
 vec4 y( vec2 u ) { vec2 p = u * 44.0; float d = fract( ( p.x - p.y ) * 0.5 ), h = sqrt( max( 0.0, 1.0 - pow( d * 2.0 - 1.0, 2.0 ) ) ), ip = 0.5 + 0.5 * cos( ( p.x + p.y ) * PI * 2.0 ), t = gk( u, vec2( 200.0 ), 3.0 ); return vec4( h * 0.00042 + ip * 0.00014 + t * 0.0002 + fbm( u, vec2( 6.0 ), 4, 1.0 ) * 0.0010, h, t, ip ); }`, b: /* glsl */`
 void b( vec2 u, vec4 h, out vec3 c, out float p, out float e ) { float n = fbm( u, vec2( 8.0 ), 5, 5.0 ), l = gk( u, vec2( 120.0, 30.0 ), 9.0 ); c = vec3( 0.72 + 0.26 * h.y ) * ( 0.86 + 0.24 * n ) * ( 0.90 + 0.18 * h.z ) * ( 0.94 + 0.12 * l ); p = 0.93; e = 0.0; }`, ao: 3 },
+    // ----- (T) Vagon lambrisi: dikey geçme dar tahta (v yönünde uzun), yağlı boyalı; ek = boya maskesi (0 = çıplak tahta) -----
+    tr_lambri: { olcek: 1.2, boy: 1, y: /* glsl */`
+vec4 y( vec2 u ) {
+	float bx = u.x * 12.0, id = mod( floor( bx ), 12.0 ), f = fract( bx ), d = min( f, 1.0 - f ) * 0.1, r1 = h12( vec2( id, 3.0 ) ), r2 = h12( vec2( id, 11.0 ) );
+	vec2 q = vec2( u.x + r1 * 0.37, u.y + r2 ); float derz = smoothstep( 0.0012, 0.0070, d ), kordon = smoothstep( 0.0030, 0.0, abs( d - 0.0125 ) );
+	float lif = fbm( q, vec2( 90.0, 4.0 ), 4, 3.0 ), ince = fbm( q, vec2( 190.0, 8.0 ), 3, 4.0 ), bol = fbm( q, vec2( 5.0, 3.0 ), 5, 21.0 );
+	float kalk = smoothstep( 0.625, 0.685, bol * 0.53 + fbm( q, vec2( 64.0, 7.0 ), 4, 22.0 ) * 0.42 + ( 1.0 - derz ) * 0.045 + r1 * 0.035 ) * 0.92;
+	float cat = smoothstep( 0.016, 0.0, abs( gk( q, vec2( 24.0, 3.0 ), 5.0 ) - 0.5 ) ) * smoothstep( 0.52, 0.72, gk( q, vec2( 8.0, 4.0 ), 6.0 ) );
+	vec2 cv = vec2( ( f - 0.5 ) * 0.1, ( fract( u.y * 2.0 ) - 0.5 ) * 0.6 ); float civi = smoothstep( 0.0055, 0.0030, length( cv ) );
+	return vec4( derz * 0.0044 - kordon * 0.0011 + r2 * 0.0012 + lif * 0.0009 + ince * 0.0005 + ( 1.0 - kalk ) * 0.0009 - cat * 0.0022 - civi * 0.0012, kalk, max( max( cat, civi * 0.7 ), 1.0 - derz ), fract( r1 * 7.0 ) * 0.5 + lif * 0.5 ); }`, b: /* glsl */`
+void b( vec2 u, vec4 h, out vec3 c, out float p, out float e ) {
+	float n = fbm( u, vec2( 4.0, 2.0 ), 5, 9.0 ); vec3 t = mix( R( 106.0, 88.0, 70.0 ), R( 168.0, 148.0, 122.0 ), h.w ) * ( 0.8 + 0.4 * n ), bo = vec3( 0.80 + 0.18 * n ) * ( 0.86 + 0.20 * h.w );
+	c = mix( bo, t, h.y ) * ( 1.0 - 0.62 * h.z ); p = mix( 0.46 + 0.24 * n, 0.88, h.y ); e = 1.0 - h.y; }`, ao: 3 },
   };
 
   const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0.0, 1.0 ); }';

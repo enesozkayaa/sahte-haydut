@@ -204,6 +204,22 @@ vec4 y( vec2 u ) {
 	return vec4( hu * 0.00065 + kr * 0.0006 - smoothstep( 0.72, 1.0, by ) * 0.0016 + fbm( u, vec2( 6.0 ), 4, 6.0 ) * 0.002, hu * kr, by, v.z ); }`, b: /* glsl */`
 void b( vec2 u, vec4 h, out vec3 c, out float p, out float e ) { float n = fbm( u, vec2( 5.0 ), 6, 7.0 ), a = smoothstep( 0.55, 0.80, fbm( u, vec2( 7.0 ), 5, 8.0 ) );
 	c = vec3( 0.62 + 0.42 * n ) * ( 0.72 + 0.28 * h.y ); c = mix( c, vec3( 1.0, 0.94, 0.86 ), a * 0.28 ); c *= 1.0 - 0.35 * smoothstep( 0.7, 1.0, h.z ); p = 0.50 + 0.26 * n + 0.10 * a; e = a; }`, ao: 3 },
+    // ----- Saman: üst üste rastgele düşmüş 5 mm'lik saplar (13 kat), altta ezilmiş kırıntı. ek = sapın kaçıncı katta olduğu (0 = dip) -----
+    saman: { olcek: 0.96, boy: 1, y: /* glsl */`
+vec4 y( vec2 u ) {
+	float dip = fbm( u, vec2( 70.0, 60.0 ), 4, 3.0 ), H = dip * 0.0022, id = h12( floor( u * 260.0 ) ), lif = dip, kat = 0.0; const float F = 15.0;
+	for ( int j = 0; j < 13; j ++ ) { float t = float( j ) + 1.0; vec2 p = u * F + h22( vec2( t, 4.0 ) ), i = floor( p ), r = fract( p );
+		for ( int yy = -1; yy <= 1; yy ++ ) for ( int xx = -1; xx <= 1; xx ++ ) {
+			vec2 g = vec2( xx, yy ), c = mod( i + g, F ) + t * 19.7, o = h22( c ), k = h22( c + 41.3 ); float a = k.x * 2.0 * PI, L = 0.42 + 0.53 * k.y; vec2 d = vec2( cos( a ), sin( a ) ), v = r - g - o;
+			float b = dot( v, d ), q = d.x * v.y - d.y * v.x + ( o.x - 0.5 ) * 0.30 * b * b, w = 0.028 + 0.034 * fract( o.y * 7.0 ), s = 1.0 - q * q / ( w * w ); if ( s <= 0.0 || abs( b ) > L ) continue;
+			float h = 0.0014 + t * 0.00062 + sqrt( s ) * w * 0.030 + b * ( o.x - 0.5 ) * 0.004; if ( h < H ) continue;
+			H = h; id = fract( k.x * 13.0 + k.y * 7.0 ); kat = t / 13.0; float bog = smoothstep( 0.022, 0.008, abs( b - ( o.y - 0.5 ) * L * 1.3 ) );
+			lif = ( 0.45 + 0.55 * h12( vec2( floor( q / w * 2.6 ), k.x * 97.0 ) ) ) * ( 1.0 - 0.6 * bog ); } }
+	return vec4( H, id, lif, kat ); }`, b: /* glsl */`
+void b( vec2 u, vec4 h, out vec3 c, out float p, out float e ) {
+	float n = fbm( u, vec2( 5.0 ), 5, 9.0 ); vec3 s = mix( R( 178.0, 146.0, 88.0 ), R( 234.0, 214.0, 160.0 ), h.y );
+	s = mix( s, R( 150.0, 146.0, 98.0 ), step( 0.90, h.y ) * 0.65 ); s = mix( s, R( 126.0, 92.0, 54.0 ), step( h.y, 0.12 ) * 0.7 ); s *= 0.66 + 0.44 * h.z;
+	c = mix( mix( R( 88.0, 68.0, 42.0 ), R( 158.0, 128.0, 80.0 ), h.z * 0.6 + n * 0.4 ), s, step( 0.01, h.w ) ) * ( 0.62 + 0.46 * h.w ); p = 0.66 + 0.24 * ( 1.0 - h.z ); e = h.w; }`, ao: 3 },
     // ----- Dokuma kumaş (keten / pamuk) -----
     kumas: { olcek: 0.16, boy: 0.5, y: /* glsl */`
 vec4 y( vec2 u ) {
